@@ -42,7 +42,7 @@ class SafeVideoFetcher
         $advertised = $response->header('Content-Length');
 
         if ($advertised !== '' && (int) $advertised > $ceiling) {
-            throw new RuntimeException('Clip exceeds the maximum allowed video size.');
+            throw new RuntimeException(__('Clip exceeds the maximum allowed video size.'));
         }
 
         $bytes = $response->body();
@@ -50,13 +50,13 @@ class SafeVideoFetcher
         // Still check the real length: Content-Length is optional, and a
         // chunked response can omit or understate it.
         if (strlen($bytes) > $ceiling) {
-            throw new RuntimeException('Clip exceeds the maximum allowed video size.');
+            throw new RuntimeException(__('Clip exceeds the maximum allowed video size.'));
         }
 
         // Same check PostVideoUploadController applies to direct-to-storage
         // uploads: an ISO-BMFF `ftyp` box at offset 4.
         if (substr($bytes, 4, 4) !== 'ftyp') {
-            throw new RuntimeException('The downloaded clip is not a valid MP4 video.');
+            throw new RuntimeException(__('The downloaded clip is not a valid MP4 video.'));
         }
 
         return ['bytes' => $bytes, 'mime' => 'video/mp4'];
@@ -136,7 +136,7 @@ class SafeVideoFetcher
                 ])
                 ->get($url);
         } catch (ConnectionException) {
-            throw new RuntimeException('Could not connect to the video host.');
+            throw new RuntimeException(__('Could not connect to the video host.'));
         }
 
         if (! $response->successful()) {

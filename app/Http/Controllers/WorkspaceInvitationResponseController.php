@@ -42,7 +42,7 @@ class WorkspaceInvitationResponseController extends Controller
         $this->deleteInvitationNotifications($user, $invitation);
         $invitation->delete();
 
-        return back()->with('success', 'Invitation declined.');
+        return back()->with('success', __('Invitation declined.'));
     }
 
     private function abortUnlessInvitee(User $user, WorkspaceInvitation $invitation): void

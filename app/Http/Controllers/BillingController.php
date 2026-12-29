@@ -53,13 +53,13 @@ class BillingController extends Controller
         $this->authorizeManageBilling($request, $workspace);
 
         if ($workspace->subscribed('default')) {
-            return back()->with('error', 'This workspace already has an active subscription.');
+            return back()->with('error', __('This workspace already has an active subscription.'));
         }
 
         $priceId = $this->configuredPriceId();
 
         if ($priceId === null) {
-            return back()->with('error', 'Configure STRIPE_SUBSCRIPTION_PRICE_ID before starting checkout.');
+            return back()->with('error', __('Configure STRIPE_SUBSCRIPTION_PRICE_ID before starting checkout.'));
         }
 
         $hadStripeCustomer = $workspace->hasStripeId();
@@ -104,7 +104,7 @@ class BillingController extends Controller
                 $this->forgetIncompleteStripeCustomer($workspace);
             }
 
-            return back()->with('error', 'Unable to start Stripe checkout. Check STRIPE_SUBSCRIPTION_PRICE_ID and Stripe test mode.');
+            return back()->with('error', __('Unable to start Stripe checkout. Check STRIPE_SUBSCRIPTION_PRICE_ID and Stripe test mode.'));
         }
     }
 

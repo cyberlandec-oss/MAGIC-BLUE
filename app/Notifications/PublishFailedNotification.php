@@ -40,7 +40,7 @@ class PublishFailedNotification extends Notification implements ShouldQueue
 
         return $this->databasePayload($post->workspace_id, [
             'event' => NotificationType::PublishFailed->value,
-            'title' => 'Failed to publish to '.$this->target->platform->label(),
+            'title' => __('Failed to publish to :label', ['label' => $this->target->platform->label()]),
             'body' => $this->identifierLine($post),
             'href' => route('posts.show', $post),
             'icon' => 'alert-triangle',
@@ -52,10 +52,10 @@ class PublishFailedNotification extends Notification implements ShouldQueue
         $post = $this->target->post()->firstOrFail();
 
         return (new MailMessage)
-            ->subject('A post failed to publish')
-            ->line('Your post failed to publish on '.$this->target->platform->label().'.')
+            ->subject(__('A post failed to publish'))
+            ->line(__('Your post failed to publish on :label.', ['label' => $this->target->platform->label()]))
             ->line('"'.$post->excerpt().'"')
-            ->action('View post', route('posts.show', $post));
+            ->action(__('View post'), route('posts.show', $post));
     }
 
     /**

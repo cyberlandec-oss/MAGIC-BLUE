@@ -26,7 +26,7 @@ class PostQueueController extends Controller
 
         if (! $subscriptions->canPublish($workspace)) {
             return response()->json([
-                'message' => 'Subscribe to publish this post.',
+                'message' => __('Subscribe to publish this post.'),
                 'billing_url' => route('billing.index'),
             ], 402);
         }
@@ -44,8 +44,8 @@ class PostQueueController extends Controller
         if ($slot === null) {
             return response()->json([
                 'message' => $request->filled('scheduled_at')
-                    ? 'Choose an open slot from your posting queue.'
-                    : 'No open posting slot available. Add posting-schedule slots in settings.',
+                    ? __('Choose an open slot from your posting queue.')
+                    : __('No open posting slot available. Add posting-schedule slots in settings.'),
             ], 422);
         }
 

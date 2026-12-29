@@ -28,6 +28,6 @@ class DiscordConnectionController extends Controller
 
         $this->connections->store($data, $request->user());
 
-        return redirect()->route('accounts.index')->with('success', 'Discord webhook connected.');
+        return redirect()->route('accounts.index')->with('success', __('Discord webhook connected.'));
     }
 }

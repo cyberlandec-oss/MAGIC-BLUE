@@ -31,10 +31,10 @@ enum OnboardingStep: string
     public function label(): string
     {
         return match ($this) {
-            self::ConnectAccount => 'Connect an account',
-            self::FirstPost => 'Compose your first post',
-            self::Timezone => 'Set your workspace timezone',
-            self::InviteTeammate => 'Invite a teammate',
+            self::ConnectAccount => __('Connect an account'),
+            self::FirstPost => __('Compose your first post'),
+            self::Timezone => __('Set your workspace timezone'),
+            self::InviteTeammate => __('Invite a teammate'),
         };
     }
 

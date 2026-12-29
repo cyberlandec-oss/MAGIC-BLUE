@@ -72,7 +72,7 @@ class MessagingController extends Controller
     public function respond(RespondToMessageRequest $request, Conversation $conversation, MessageConnectorRegistry $registry, TokenManager $tokens): JsonResponse
     {
         if (! $conversation->canReplyNow()) {
-            return response()->json(['status' => EngagementStatus::Unsupported->value, 'message' => 'The 24-hour reply window has closed.'], EngagementStatus::Unsupported->httpStatus());
+            return response()->json(['status' => EngagementStatus::Unsupported->value, 'message' => __('The 24-hour reply window has closed.')], EngagementStatus::Unsupported->httpStatus());
         }
 
         $text = $request->string('text')->toString();

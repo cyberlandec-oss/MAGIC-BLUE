@@ -31,7 +31,7 @@ class WorkspaceProvisioningService
     public function createDefaultWorkspace(User $user): void
     {
         $workspace = Workspace::create([
-            'name' => "{$user->name}'s Workspace",
+            'name' => __(":name's Workspace", ['name' => $user->name]),
             'slug' => $this->uniqueSlug($user->name),
             'owner_id' => $user->id,
         ]);

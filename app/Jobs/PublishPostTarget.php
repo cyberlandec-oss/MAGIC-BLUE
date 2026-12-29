@@ -93,7 +93,7 @@ class PublishPostTarget implements ShouldQueue
             $target->forceFill([
                 'status' => PostTargetStatus::Skipped->value,
                 'error_kind' => null,
-                'error_message' => "{$target->platform->label()} is disabled on this instance.",
+                'error_message' => __(':label is disabled on this instance.', ['label' => $target->platform->label()]),
                 'next_attempt_at' => null,
             ])->save();
 
@@ -106,7 +106,7 @@ class PublishPostTarget implements ShouldQueue
             $target->forceFill([
                 'status' => PostTargetStatus::Skipped->value,
                 'error_kind' => null,
-                'error_message' => 'This account is disabled in the workspace.',
+                'error_message' => __('This account is disabled in the workspace.'),
                 'next_attempt_at' => null,
             ])->save();
 
@@ -140,7 +140,7 @@ class PublishPostTarget implements ShouldQueue
         if (! $subscriptions->canPublish($workspace)) {
             $result = PublishResult::failure(
                 ErrorKind::BillingRequired,
-                'An active Shoutrrr subscription is required to publish posts.',
+                __('An active subscription is required to publish posts.'),
             );
         } elseif ($target->platform === Platform::X && ! $subscriptions->canPublishX($workspace)) {
             $result = PublishResult::failure(
@@ -492,14 +492,14 @@ class PublishPostTarget implements ShouldQueue
             $attempt->forceFill([
                 'status' => 'failed',
                 'error_kind' => ErrorKind::ServerError->value,
-                'error_message' => 'Video processing did not complete in time.',
+                'error_message' => __('Video processing did not complete in time.'),
                 'finished_at' => Date::now(),
             ])->save();
 
             $target->forceFill([
                 'status' => PostTargetStatus::Failed->value,
                 'error_kind' => ErrorKind::ServerError->value,
-                'error_message' => 'Video processing did not complete in time.',
+                'error_message' => __('Video processing did not complete in time.'),
                 'media_upload_state' => $state->toArray(),
                 'next_attempt_at' => null,
             ])->save();

@@ -15,7 +15,7 @@ enum PostFormat: string
         return match ($this) {
             self::Feed => 'Feed',
             self::Reels => 'Reels',
-            self::Story => 'Stories',
+            self::Story => __('Stories'),
         };
     }
 

@@ -217,7 +217,7 @@ class MetaConnectionController extends Controller
             // otherwise persist a ghost account with an empty remote id.
             if (! in_array($platform->value, $this->availablePlatformsFor($asset), true)) {
                 throw ValidationException::withMessages([
-                    'selected' => "{$platform->label()} is not available for the selected Page.",
+                    'selected' => __(':label is not available for the selected Page.', ['label' => $platform->label()]),
                 ]);
             }
 

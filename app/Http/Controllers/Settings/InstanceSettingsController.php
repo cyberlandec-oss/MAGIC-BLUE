@@ -138,7 +138,7 @@ class InstanceSettingsController extends Controller
             'linkedin_community_management_enabled' => $request->linkedinCommunityManagementEnabled(),
         ]);
 
-        return back()->with('success', 'Platform settings updated.');
+        return back()->with('success', __('Platform settings updated.'));
     }
 
     public function usage(Request $request, UsagePricing $pricing, InstanceSettings $settings, WorkspaceSubscriptionGate $gate): Response
@@ -311,7 +311,7 @@ class InstanceSettingsController extends Controller
 
         if ($bearerToken === '') {
             return response()->json([
-                'message' => 'Configure X_BEARER_TOKEN before fetching X API usage.',
+                'message' => __('Configure X_BEARER_TOKEN before fetching X API usage.'),
             ], 422);
         }
 
@@ -343,7 +343,7 @@ class InstanceSettingsController extends Controller
             $response = $exception->response;
 
             return response()->json([
-                'message' => 'Unable to fetch X API usage.',
+                'message' => __('Unable to fetch X API usage.'),
                 'status' => $response->status(),
                 'error' => $response->json() ?? $response->body(),
             ], 502);
@@ -375,14 +375,14 @@ class InstanceSettingsController extends Controller
     {
         $settings->update($request->instanceSettings());
 
-        return back()->with('success', 'Instance settings updated.');
+        return back()->with('success', __('Instance settings updated.'));
     }
 
     public function updatePolling(UpdateInstancePollingSettingsRequest $request, InstanceSettings $settings): RedirectResponse
     {
         $settings->update($request->instancePollingSettings());
 
-        return back()->with('success', 'Polling settings updated.');
+        return back()->with('success', __('Polling settings updated.'));
     }
 
     public function updateWorkspaceBudget(
@@ -392,7 +392,7 @@ class InstanceSettingsController extends Controller
     ): RedirectResponse {
         $settings->setXWorkspaceBudget($workspace->id, $request->budgetValue());
 
-        return back()->with('success', 'Workspace X budget updated.');
+        return back()->with('success', __('Workspace X budget updated.'));
     }
 
     public function destroyAdmin(Request $request, User $owner): RedirectResponse
@@ -403,16 +403,16 @@ class InstanceSettingsController extends Controller
         abort_unless($owner->isInstanceOwner(), 404);
 
         if ($owner->is($user)) {
-            return back()->withErrors(['owner' => 'You cannot remove yourself as an instance owner.']);
+            return back()->withErrors(['owner' => __('You cannot remove yourself as an instance owner.')]);
         }
 
         if (User::query()->where('instance_role', InstanceRole::Owner->value)->count() <= 1) {
-            return back()->withErrors(['owner' => 'At least one instance owner is required.']);
+            return back()->withErrors(['owner' => __('At least one instance owner is required.')]);
         }
 
         $owner->update(['instance_role' => null]);
 
-        return back()->with('success', 'Instance owner removed.');
+        return back()->with('success', __('Instance owner removed.'));
     }
 
     public function storeAdmin(StoreInstanceOwnerRequest $request): RedirectResponse
@@ -421,6 +421,6 @@ class InstanceSettingsController extends Controller
             ->where('email', $request->email())
             ->update(['instance_role' => InstanceRole::Owner->value]);
 
-        return back()->with('success', 'Instance owner added.');
+        return back()->with('success', __('Instance owner added.'));
     }
 }

@@ -251,6 +251,12 @@ export default function CalendarIndex({ yyyymm, view, posts }: Props) {
                 />
 
                 <DndContext
+                    accessibility={{
+                        screenReaderInstructions: {
+                            draggable:
+                                'To move a post, press the space bar, use the arrow keys and press the space bar again. Press escape to cancel.',
+                        },
+                    }}
                     sensors={sensors}
                     collisionDetection={pointerWithin}
                     modifiers={[restrictToWindowEdges]}

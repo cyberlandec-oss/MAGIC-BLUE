@@ -50,7 +50,7 @@ class AdPlanController extends Controller
 
         AdPlan::query()->create($data);
 
-        return to_route('ads.index')->with('success', 'Ad plan draft created.');
+        return to_route('ads.index')->with('success', __('Ad plan draft created.'));
     }
 
     public function update(UpdateAdPlanRequest $request, string $plan): RedirectResponse
@@ -62,7 +62,7 @@ class AdPlanController extends Controller
 
         $adPlan->update($request->validated());
 
-        return to_route('ads.index')->with('success', 'Ad plan draft updated.');
+        return to_route('ads.index')->with('success', __('Ad plan draft updated.'));
     }
 
     public function destroy(Request $request, string $plan): RedirectResponse
@@ -73,6 +73,6 @@ class AdPlanController extends Controller
         $this->authorize('delete', $adPlan);
         $adPlan->delete();
 
-        return to_route('ads.index')->with('success', 'Ad plan draft deleted.');
+        return to_route('ads.index')->with('success', __('Ad plan draft deleted.'));
     }
 }

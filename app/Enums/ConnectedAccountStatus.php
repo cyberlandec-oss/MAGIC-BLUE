@@ -12,8 +12,8 @@ enum ConnectedAccountStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Active => 'Active',
-            self::NeedsAttention => 'Needs attention',
+            self::Active => __('Active'),
+            self::NeedsAttention => __('Needs attention'),
         };
     }
 }

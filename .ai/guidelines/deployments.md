@@ -43,7 +43,7 @@ them as **separate services that override the image CMD**, e.g.
 APP_KEY="base64:..." docker compose -f docker-compose.development.yaml up -d --build
 
 # Or pull the published image (ghcr.io/cyberlandec-oss/magic-blue:latest)
-APP_KEY="base64:..." docker compose -f docker-compose.production.yaml up -d
+docker compose -f docker-compose.production.yaml up -d
 
 # Migrations auto-run on boot; to run them manually:
 docker compose -f docker-compose.production.yaml exec app php artisan migrate --force
@@ -54,15 +54,11 @@ port `8080`.
 
 ## Datastore — SQLite (default) or Postgres + Redis
 
-- Default is **SQLite** + the **database** driver for cache/queue/session. Zero external
-  services; the SQLite file lives on a named volume at
+- The image and `docker-compose.development.yaml` default to **SQLite** + the **database**
+  driver for cache/queue/session. The SQLite file lives on a named volume at
   `/var/www/html/database/sqlite/database.sqlite` (created by `docker/entrypoint.d/10-init-app.sh`).
-- For **Postgres + Redis**, uncomment the `postgres`/`redis` services (and their volumes)
-  in the Compose file (`postgres:18-alpine`, `redis:alpine`) and override env.
-  In `.env` set `DB_CONNECTION=pgsql`, `DB_HOST=postgres`, **`DB_DATABASE=laravel`**
-  (the sqlite-path default is invalid for pgsql — this override is required),
-  `DB_USERNAME=laravel`, `DB_PASSWORD=<your-password>`, `CACHE_STORE=redis`,
-  `QUEUE_CONNECTION=redis`, `REDIS_HOST=redis`. The `redis` PHP extension is in the image.
+- `docker-compose.production.yaml` runs **Postgres + Redis**, a Caddy HTTPS proxy and a daily
+  verified backup. Operator guide: `DESPLIEGUE.md`.
 - Run migrations after first boot; the database cache/queue/session drivers need their tables.
 
 ## Inertia SSR (off by default, runtime-toggleable)

@@ -32,7 +32,7 @@ class GifBrowserController extends Controller
                 $this->klipy->browse($catalog, $query, $page)
             ));
         } catch (RuntimeException) {
-            abort(502, 'GIF search is unavailable right now.');
+            abort(502, __('GIF search is unavailable right now.'));
         }
 
         return response()->json($result);

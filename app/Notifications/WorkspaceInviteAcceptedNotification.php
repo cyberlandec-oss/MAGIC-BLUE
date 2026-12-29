@@ -57,8 +57,8 @@ class WorkspaceInviteAcceptedNotification extends Notification implements Should
     {
         return $this->databasePayload($this->invitation->workspace_id, [
             'event' => NotificationType::WorkspaceInvite->value,
-            'title' => 'Invitation accepted',
-            'body' => $this->accepter->name.' joined '.$this->invitation->workspace->name.'.',
+            'title' => __('Invitation accepted'),
+            'body' => __(':name joined :workspace.', ['name' => $this->accepter->name, 'workspace' => $this->invitation->workspace->name]),
             'href' => route('settings.workspace.members'),
             'icon' => 'user-check',
         ]);

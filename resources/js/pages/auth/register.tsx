@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
+import { privacy, terms } from '@/routes/legal';
 import { store } from '@/routes/register';
 import type { SocialProviderOption } from '@/types/auth';
 
@@ -126,6 +127,18 @@ export default function Register({
                                 {processing && <Spinner />}
                                 Create account
                             </Button>
+
+                            <p className="text-center text-xs text-muted-foreground">
+                                By creating an account you accept the{' '}
+                                <a href={terms.url()} className="underline">
+                                    terms
+                                </a>{' '}
+                                and the{' '}
+                                <a href={privacy.url()} className="underline">
+                                    privacy policy
+                                </a>
+                                .
+                            </p>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">

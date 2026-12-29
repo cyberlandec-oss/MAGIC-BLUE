@@ -49,7 +49,7 @@ class ProfileController extends Controller
             $path = $request->file('photo')->store('profile-photos', $disk);
 
             if ($path === false) {
-                return back()->withErrors(['photo' => 'The profile photo could not be saved.']);
+                return back()->withErrors(['photo' => __('The profile photo could not be saved.')]);
             }
 
             $user->avatar_path = $path;
@@ -90,7 +90,7 @@ class ProfileController extends Controller
 
         if ($blocking->isNotEmpty()) {
             return back()->withErrors([
-                'password' => 'Transfer ownership or delete workspaces where you are the only owner before deleting your account.',
+                'password' => __('Transfer ownership or delete workspaces where you are the only owner before deleting your account.'),
             ]);
         }
 
@@ -104,6 +104,10 @@ class ProfileController extends Controller
 
             $user->delete();
         });
+
+        if ($user->avatar_path) {
+            FileStorage::disk(FileStorage::publicImageDiskName())->delete($user->avatar_path);
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

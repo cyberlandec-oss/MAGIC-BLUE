@@ -57,9 +57,9 @@ class ConnectionsController extends Controller
         });
 
         if (! $deleted) {
-            return back()->with('error', 'You cannot disconnect your only sign-in method. Set a password first.');
+            return back()->with('error', __('You cannot disconnect your only sign-in method. Set a password first.'));
         }
 
-        return back()->with('success', 'Account disconnected.');
+        return back()->with('success', __('Account disconnected.'));
     }
 }

@@ -15,5 +15,5 @@ test('workspace has uuid and owner relation', function () {
 test('logo defaults to generated avatar', function () {
     $workspace = Workspace::factory()->create(['logo' => null]);
 
-    $this->assertStringContainsString($workspace->id, $workspace->logo);
+    expect($workspace->logo)->toStartWith('data:image/svg+xml;base64,');
 });

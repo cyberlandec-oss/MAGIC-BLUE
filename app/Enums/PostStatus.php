@@ -18,14 +18,14 @@ enum PostStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Scheduled => 'Scheduled',
-            self::Publishing => 'Publishing',
-            self::Published => 'Published',
-            self::Partial => 'Partially published',
-            self::Failed => 'Failed',
-            self::Missed => 'Missed',
-            self::Deleted => 'Deleted',
+            self::Draft => __('Draft'),
+            self::Scheduled => __('Scheduled'),
+            self::Publishing => __('Publishing'),
+            self::Published => __('Published'),
+            self::Partial => __('Partially published'),
+            self::Failed => __('Failed'),
+            self::Missed => __('Missed'),
+            self::Deleted => __('Deleted'),
         };
     }
 

@@ -42,7 +42,7 @@ class WorkspaceController extends Controller
             $user->forceFill(['current_workspace_id' => $workspace->id])->save();
         });
 
-        return redirect()->route('dashboard')->with('success', 'Workspace created successfully.');
+        return redirect()->route('dashboard')->with('success', __('Workspace created successfully.'));
     }
 
     public function switch(Request $request): RedirectResponse
@@ -53,12 +53,12 @@ class WorkspaceController extends Controller
 
         /** @var User $user */
         if (! $user->isMemberOfWorkspace($request->input('workspace_id'))) {
-            return back()->withErrors(['workspace_id' => 'You do not have access to this workspace.']);
+            return back()->withErrors(['workspace_id' => __('You do not have access to this workspace.')]);
         }
 
         $user->forceFill(['current_workspace_id' => $request->input('workspace_id')])->save();
 
-        return redirect()->route('dashboard')->with('success', 'Workspace switched.');
+        return redirect()->route('dashboard')->with('success', __('Workspace switched.'));
     }
 
     public function leave(Request $request, Workspace $workspace): RedirectResponse
@@ -72,7 +72,7 @@ class WorkspaceController extends Controller
         }
 
         if ($this->isSoleOwnerWithOtherMembers($workspace, $user->id)) {
-            return back()->withErrors(['workspace' => 'Transfer ownership or delete the workspace before leaving.']);
+            return back()->withErrors(['workspace' => __('Transfer ownership or delete the workspace before leaving.')]);
         }
 
         DB::transaction(function () use ($membership, $user, $workspace): void {
@@ -84,7 +84,7 @@ class WorkspaceController extends Controller
             }
         });
 
-        return redirect()->route('dashboard')->with('success', 'You left the workspace.');
+        return redirect()->route('dashboard')->with('success', __('You left the workspace.'));
     }
 
     public function destroy(Request $request, Workspace $workspace): RedirectResponse
@@ -97,13 +97,13 @@ class WorkspaceController extends Controller
         }
 
         if (! $user->workspaceMemberships()->where('workspace_id', '!=', $workspace->id)->exists()) {
-            return back()->withErrors(['workspace' => 'Create or join another workspace before deleting this one.']);
+            return back()->withErrors(['workspace' => __('Create or join another workspace before deleting this one.')]);
         }
 
         // The initial workspace anchors the cloud billing exemption; deleting it
         // would silently move the free tier to the next-oldest workspace.
         if ($workspace->is_initial && (bool) config('subscriptions.enabled')) {
-            return back()->withErrors(['workspace' => 'The initial workspace of this instance cannot be deleted.']);
+            return back()->withErrors(['workspace' => __('The initial workspace of this instance cannot be deleted.')]);
         }
 
         DB::transaction(function () use ($workspace): void {
@@ -123,7 +123,7 @@ class WorkspaceController extends Controller
             $workspace->delete(); // cascades memberships + invitations via FK
         });
 
-        return redirect()->route('dashboard')->with('success', 'Workspace deleted.');
+        return redirect()->route('dashboard')->with('success', __('Workspace deleted.'));
     }
 
     public function transferOwnership(TransferOwnershipRequest $request, Workspace $workspace): RedirectResponse
@@ -149,7 +149,7 @@ class WorkspaceController extends Controller
             $workspace->update(['owner_id' => $target->user_id]);
         });
 
-        return back()->with('success', 'Ownership transferred.');
+        return back()->with('success', __('Ownership transferred.'));
     }
 
     public function showInvitation(Request $request, string $token): Response|RedirectResponse
@@ -158,7 +158,7 @@ class WorkspaceController extends Controller
 
         if (! $invitation || ! $invitation->isValid()) {
             return redirect()->route('home')->withErrors([
-                'invitation' => 'This invitation link is invalid or has expired.',
+                'invitation' => __('This invitation link is invalid or has expired.'),
             ]);
         }
 

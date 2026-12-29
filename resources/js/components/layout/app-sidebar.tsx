@@ -356,22 +356,24 @@ export function AppSidebar({
                                         <span>Campaigns and leads</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        tooltip="Ad plan drafts"
-                                        isActive={isCurrentUrl(
-                                            AdPlanController.index().url,
-                                        )}
-                                        render={
-                                            <Link
-                                                href={AdPlanController.index()}
-                                            />
-                                        }
-                                    >
-                                        <Blocks aria-hidden="true" />
-                                        <span>Ad plan drafts</span>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
+                                {features?.ads && (
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton
+                                            tooltip="Ad plan drafts"
+                                            isActive={isCurrentUrl(
+                                                AdPlanController.index().url,
+                                            )}
+                                            render={
+                                                <Link
+                                                    href={AdPlanController.index()}
+                                                />
+                                            }
+                                        >
+                                            <Blocks aria-hidden="true" />
+                                            <span>Ad plan drafts</span>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                )}
                             </SidebarMenu>
                         </SidebarGroupContent>
                     </SidebarGroup>

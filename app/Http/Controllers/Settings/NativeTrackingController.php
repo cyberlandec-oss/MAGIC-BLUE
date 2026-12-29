@@ -32,13 +32,13 @@ class NativeTrackingController extends Controller
 
         if (! $account->platform->supportsNativeRead()) {
             throw ValidationException::withMessages([
-                'account' => ucfirst($account->platform->value).' does not support native tracking, so its posts can only sync when published through Shoutrrr.',
+                'account' => __(':platform does not support native tracking, so its posts can only sync when published through :app.', ['platform' => ucfirst($account->platform->value), 'app' => config('app.name')]),
             ]);
         }
         if (! $account->nativeWatch()->exists() && ! $this->gate->canTrackNativeAccount($workspace)) {
             $max = (int) config('subscriptions.max_native_tracked');
             throw ValidationException::withMessages([
-                'account' => "You've reached your plan's limit of {$max} tracked accounts. Untrack one to track another.",
+                'account' => __('You\'ve reached your plan\'s limit of :max tracked accounts. Untrack one to track another.', ['max' => $max]),
             ]);
         }
 
@@ -47,7 +47,7 @@ class NativeTrackingController extends Controller
             ['workspace_id' => $workspace->id, 'enabled_at' => now(), 'enabled_by' => $user->id],
         );
 
-        return back()->with('success', 'Native tracking enabled.');
+        return back()->with('success', __('Native tracking enabled.'));
     }
 
     public function destroy(Request $request, ConnectedAccount $account): RedirectResponse
@@ -63,7 +63,7 @@ class NativeTrackingController extends Controller
             ->where('connected_account_id', $account->id)
             ->delete();
 
-        return back()->with('success', 'Native tracking disabled.');
+        return back()->with('success', __('Native tracking disabled.'));
     }
 
     private function authorizeManage(User $user, string $workspaceId): void

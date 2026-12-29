@@ -49,7 +49,7 @@ class FacebookConnector implements PublishConnector
         $token = (string) ($context->credentials['access_token'] ?? '');
 
         if ($token === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'Facebook Page access token unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('Facebook Page access token unavailable; reconnect the account.'));
         }
 
         if (($context->target->remote_id ?? null) !== null) {
@@ -536,7 +536,7 @@ class FacebookConnector implements PublishConnector
         }
 
         if ($token === '') {
-            throw new RuntimeException('Facebook Page access token unavailable; reconnect the account.');
+            throw new RuntimeException(__('Facebook Page access token unavailable; reconnect the account.'));
         }
 
         $response = $this->http->delete($this->baseUrl().'/'.$id, ['access_token' => $token]);

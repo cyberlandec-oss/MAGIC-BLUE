@@ -5,9 +5,12 @@ declare(strict_types=1);
 return [
     'self_hosted' => env('SELF_HOSTED', false),
 
+    // Plans budgets only; hidden until it connects to an ad account.
+    'ads_planner_enabled' => (bool) env('ADS_PLANNER_ENABLED', false),
+
     'community' => [
-        'repo' => env('SHOUTRRR_GITHUB_REPO', 'coollabsio/shoutrrr'),
-        'sponsor_url' => env('SHOUTRRR_SPONSOR_URL', 'https://github.com/sponsors/coollabsio'),
+        'repo' => env('SHOUTRRR_GITHUB_REPO', ''),
+        'sponsor_url' => env('SHOUTRRR_SPONSOR_URL', ''),
     ],
 
     'defaults' => [

@@ -29,6 +29,8 @@ declare module '@inertiajs/core' {
             };
             notifications: NotificationsData;
             features?: {
+                ads?: boolean;
+                assistant?: boolean;
                 analytics: boolean;
                 billing?: boolean;
                 engagement?: boolean;

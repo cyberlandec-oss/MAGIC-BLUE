@@ -1,11 +1,11 @@
 import confetti, { type Options } from 'canvas-confetti';
 
-/** Brand-green-forward palette with white + gold sparkle for contrast. */
+/** Brand-blue-forward palette with white + gold sparkle for contrast. */
 const COLORS = [
-    '#65a30d',
-    '#84cc16',
-    '#22c55e',
-    '#10b981',
+    '#1d4ed8',
+    '#2563eb',
+    '#60a5fa',
+    '#22d3ee',
     '#ffffff',
     '#fde047',
 ];

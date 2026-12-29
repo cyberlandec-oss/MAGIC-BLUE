@@ -21,7 +21,7 @@ describe('celebrate', () => {
         celebrate();
         for (const [opts] of confettiMock.mock.calls) {
             expect(opts?.disableForReducedMotion).toBe(true);
-            expect(opts?.colors).toContain('#22c55e');
+            expect(opts?.colors).toContain('#2563eb');
             expect(opts?.particleCount).toBeGreaterThan(0);
         }
     });

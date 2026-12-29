@@ -72,17 +72,20 @@ class PostMedia extends Model
      */
     protected static function booted(): void
     {
-        static::deleting(function (PostMedia $media): void {
-            FileStorage::disk($media->disk)->delete($media->path);
+        static::deleting(fn (PostMedia $media) => $media->deleteFiles());
+    }
 
-            // Publish-time format conversions (JPEG for Meta, MP4 for GIFs) live
-            // beside the original and would otherwise be left behind.
-            FileStorage::disk($media->disk)->delete(DerivedMedia::pathsFor($media));
+    public function deleteFiles(): void
+    {
+        FileStorage::disk($this->disk)->delete($this->path);
 
-            if ($media->source_path !== null) {
-                FileStorage::disk($media->source_disk ?? $media->disk)->delete($media->source_path);
-            }
-        });
+        // Publish-time format conversions (JPEG for Meta, MP4 for GIFs) live
+        // beside the original and would otherwise be left behind.
+        FileStorage::disk($this->disk)->delete(DerivedMedia::pathsFor($this));
+
+        if ($this->source_path !== null) {
+            FileStorage::disk($this->source_disk ?? $this->disk)->delete($this->source_path);
+        }
     }
 
     /**

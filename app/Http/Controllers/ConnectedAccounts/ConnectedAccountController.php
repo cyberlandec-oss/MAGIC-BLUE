@@ -105,7 +105,7 @@ class ConnectedAccountController extends Controller
 
         if (! app(InstanceSettings::class)->platformAvailable($account->platform)) {
             return redirect()->route('accounts.index')
-                ->with('error', "{$account->platform->label()} is disabled on this instance.");
+                ->with('error', __(':label is disabled on this instance.', ['label' => $account->platform->label()]));
         }
 
         // OAuth accounts reconnect by re-running the provider flow (which upserts
@@ -114,7 +114,7 @@ class ConnectedAccountController extends Controller
         if ($account->platform === Platform::Bluesky && $account->auth_method === 'oauth') {
             if (! $account->platform->isConfigured()) {
                 return redirect()->route('accounts.index')
-                    ->with('error', "{$account->platform->label()} is not configured for reconnection.");
+                    ->with('error', __(':label is not configured for reconnection.', ['label' => $account->platform->label()]));
             }
 
             return redirect()->route('accounts.bluesky.oauth', ['identifier' => ltrim($account->handle, '@')]);
@@ -137,13 +137,13 @@ class ConnectedAccountController extends Controller
 
             $this->connections->reconnect($account, $data, $request->user());
 
-            return redirect()->route('accounts.index')->with('success', 'Account reconnected.');
+            return redirect()->route('accounts.index')->with('success', __('Account reconnected.'));
         }
 
         if (! $account->platform->supportsAppPassword()) {
             if (! $account->platform->isConfigured()) {
                 return redirect()->route('accounts.index')
-                    ->with('error', "{$account->platform->label()} is not configured for reconnection.");
+                    ->with('error', __(':label is not configured for reconnection.', ['label' => $account->platform->label()]));
             }
 
             // Facebook/Instagram reconnect by re-running the shared Meta
@@ -173,13 +173,13 @@ class ConnectedAccountController extends Controller
 
         if ($data->remoteAccountId !== $account->remote_account_id) {
             return back()->withErrors([
-                'identifier' => 'Those credentials are for a different Bluesky account.',
+                'identifier' => __('Those credentials are for a different Bluesky account.'),
             ]);
         }
 
         $this->connections->store($data, $request->user());
 
-        return redirect()->route('accounts.index')->with('success', 'Account reconnected.');
+        return redirect()->route('accounts.index')->with('success', __('Account reconnected.'));
     }
 
     public function makeDefault(Request $request, ConnectedAccount $account): RedirectResponse
@@ -192,7 +192,7 @@ class ConnectedAccountController extends Controller
             'default_connected_account_id' => $account->id,
         ])->save();
 
-        return redirect()->route('accounts.index')->with('success', "{$account->handle} is now the default account.");
+        return redirect()->route('accounts.index')->with('success', __(':handle is now the default account.', ['handle' => $account->handle]));
     }
 
     public function toggle(Request $request, ConnectedAccount $account): RedirectResponse
@@ -215,8 +215,8 @@ class ConnectedAccountController extends Controller
         });
 
         $message = $account->isDisabled()
-            ? "{$account->handle} is disabled."
-            : "{$account->handle} is enabled.";
+            ? __(':handle is disabled.', ['handle' => $account->handle])
+            : __(':handle is enabled.', ['handle' => $account->handle]);
 
         return redirect()->route('accounts.index')->with('success', $message);
     }
@@ -248,7 +248,7 @@ class ConnectedAccountController extends Controller
             ])->save();
         });
 
-        return redirect()->route('accounts.index')->with('success', 'Auto-repost updated.');
+        return redirect()->route('accounts.index')->with('success', __('Auto-repost updated.'));
     }
 
     public function refreshXAccountTier(Request $request, ConnectedAccount $account): RedirectResponse
@@ -256,7 +256,7 @@ class ConnectedAccountController extends Controller
         $request->user()->can('update', $account) ?: abort(403);
 
         if ($account->platform !== Platform::X) {
-            return back()->with('error', 'Only X accounts have a subscription tier.');
+            return back()->with('error', __('Only X accounts have a subscription tier.'));
         }
 
         try {
@@ -271,11 +271,11 @@ class ConnectedAccountController extends Controller
                 'message' => $exception->getMessage(),
             ]);
 
-            return back()->with('error', "We couldn't refresh {$account->handle}'s X account tier. Your existing limit was kept.");
+            return back()->with('error', __('We couldn\'t refresh :handle\'s X account tier. Your existing limit was kept.', ['handle' => $account->handle]));
         }
 
         if ($capabilities === null) {
-            return back()->with('error', "We couldn't refresh {$account->handle}'s X account tier. Your existing limit was kept.");
+            return back()->with('error', __('We couldn\'t refresh :handle\'s X account tier. Your existing limit was kept.', ['handle' => $account->handle]));
         }
 
         // Lock the row for the capabilities read-modify-write so a concurrent
@@ -302,7 +302,12 @@ class ConnectedAccountController extends Controller
 
         return back()->with(
             'success',
-            "{$account->handle} is {$account->xSubscriptionLabel()} — {$account->maxTextLength()} characters per X post and up to {$account->maxVideoDurationSeconds()} seconds of video.",
+            __(':handle is :tier — :characters characters per X post and up to :seconds seconds of video.', [
+                'handle' => $account->handle,
+                'tier' => $account->xSubscriptionLabel(),
+                'characters' => $account->maxTextLength(),
+                'seconds' => $account->maxVideoDurationSeconds(),
+            ]),
         );
     }
 
@@ -319,6 +324,6 @@ class ConnectedAccountController extends Controller
         $account->delete();
         Inertia::clearHistory();
 
-        return redirect()->route('accounts.index')->with('success', 'Account disconnected.');
+        return redirect()->route('accounts.index')->with('success', __('Account disconnected.'));
     }
 }

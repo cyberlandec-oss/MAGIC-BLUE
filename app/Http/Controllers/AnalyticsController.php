@@ -541,6 +541,6 @@ class AnalyticsController extends Controller
     {
         $first = trim((string) Str::of($post->base_text)->explode("\n")->first());
 
-        return Str::limit($first, 60) ?: 'Untitled post';
+        return Str::limit($first, 60) ?: __('Untitled post');
     }
 }

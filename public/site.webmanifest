@@ -1,12 +1,12 @@
 {
-  "name": "shoutrrr",
-  "short_name": "shoutrrr",
-  "description": "Self-hosted social media scheduler.",
+  "name": "Redes Sociales Manager",
+  "short_name": "Redes Sociales",
+  "description": "Programa y publica en todas tus redes sociales.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#101010",
-  "theme_color": "#101010",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -30,5 +30,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "lang": "es"
 }

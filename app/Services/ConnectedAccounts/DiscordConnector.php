@@ -29,11 +29,11 @@ class DiscordConnector
                 ->acceptJson()
                 ->get($webhookUrl);
         } catch (ConnectionException) {
-            throw new RuntimeException('Could not reach Discord. Please try again.');
+            throw new RuntimeException(__('Could not reach Discord. Please try again.'));
         }
 
         if ($response->failed()) {
-            throw new RuntimeException('Discord rejected that webhook URL. Check that it is correct and still exists.');
+            throw new RuntimeException(__('Discord rejected that webhook URL. Check that it is correct and still exists.'));
         }
 
         /** @var array<string, mixed> $webhook */
@@ -41,7 +41,7 @@ class DiscordConnector
         $id = (string) ($webhook['id'] ?? '');
 
         if ($id === '') {
-            throw new RuntimeException('Discord did not return a webhook identity.');
+            throw new RuntimeException(__('Discord did not return a webhook identity.'));
         }
 
         $name = (string) ($webhook['name'] ?? 'Discord webhook');
@@ -79,23 +79,23 @@ class DiscordConnector
         // malicious control character sneak through validation while the raw,
         // unsanitized $url is still the one used for the outbound request.
         if (preg_match('/[\x00-\x1f\x7f]/', $url) === 1) {
-            throw new RuntimeException('That does not look like a Discord webhook URL.');
+            throw new RuntimeException(__('That does not look like a Discord webhook URL.'));
         }
 
         if (parse_url($url, PHP_URL_SCHEME) !== 'https') {
-            throw new RuntimeException('The Discord webhook URL must use https.');
+            throw new RuntimeException(__('The Discord webhook URL must use https.'));
         }
 
         $host = parse_url($url, PHP_URL_HOST);
 
         if (! is_string($host) || ! in_array(strtolower($host), self::ALLOWED_HOSTS, true)) {
-            throw new RuntimeException('That does not look like a Discord webhook URL.');
+            throw new RuntimeException(__('That does not look like a Discord webhook URL.'));
         }
 
         $path = (string) parse_url($url, PHP_URL_PATH);
 
         if (preg_match('#^/api(?:/v\d+)?/webhooks/\d+/[\w-]+$#D', $path) !== 1) {
-            throw new RuntimeException('That does not look like a Discord webhook URL.');
+            throw new RuntimeException(__('That does not look like a Discord webhook URL.'));
         }
     }
 }

@@ -166,6 +166,6 @@ class Post extends Model
     {
         $text = trim((string) preg_replace('/\s+/', ' ', $this->base_text));
 
-        return $text === '' ? 'Media post' : Str::limit($text, $limit);
+        return $text === '' ? __('Media post') : Str::limit($text, $limit);
     }
 }

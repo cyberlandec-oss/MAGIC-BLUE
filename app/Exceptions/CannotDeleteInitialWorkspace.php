@@ -10,6 +10,6 @@ final class CannotDeleteInitialWorkspace extends RuntimeException
 {
     public function __construct()
     {
-        parent::__construct('The initial workspace of this instance cannot be deleted.');
+        parent::__construct(__('The initial workspace of this instance cannot be deleted.'));
     }
 }

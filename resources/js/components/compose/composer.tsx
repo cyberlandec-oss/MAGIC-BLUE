@@ -188,9 +188,9 @@ export default function Composer({
     initialSavedMentions = EMPTY_SAVED_MENTIONS,
     onSaved,
 }: ComposerProps) {
-    const { shell, workspaces } = usePage().props;
+    const { features, shell, workspaces } = usePage().props;
     const contentAssistantUsage = useContentAssistantUsage(
-        workspaces?.current?.id,
+        features?.assistant ? workspaces?.current?.id : undefined,
     );
     const schedulingTz = useSchedulingTimezone();
     const confirm = useConfirm();
@@ -1265,7 +1265,7 @@ export default function Composer({
                     }
                 />
 
-                {!readOnly && (
+                {!readOnly && features?.assistant && (
                     <ContentAssistantPanel
                         key={activeAccount?.id ?? 'default'}
                         platform={activeAccount?.platform ?? 'x'}
