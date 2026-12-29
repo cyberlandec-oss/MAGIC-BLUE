@@ -21,6 +21,7 @@ bootstrap/cache/services.php
 .github
 .env
 *.sqlite
+backups
 storage/logs/*.log
 storage/framework/cache/data/*
 storage/framework/sessions/*

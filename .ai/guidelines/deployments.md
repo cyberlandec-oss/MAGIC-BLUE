@@ -5,7 +5,7 @@ This project ships a single production Docker image built on
 running the web tier through **Laravel Octane (FrankenPHP worker mode)**. The image is built
 from one multi-stage `Dockerfile` (root) and run via two Compose files:
 `docker-compose.development.yaml` (builds locally from source) and
-`docker-compose.production.yaml` (pulls `ghcr.io/coollabsio/shoutrrr:latest`).
+`docker-compose.production.yaml` (pulls `ghcr.io/cyberlandec-oss/magic-blue:latest`).
 
 ## One image, supervised processes
 
@@ -42,7 +42,7 @@ them as **separate services that override the image CMD**, e.g.
 # Build locally from source
 APP_KEY="base64:..." docker compose -f docker-compose.development.yaml up -d --build
 
-# Or pull the published image (ghcr.io/coollabsio/shoutrrr:latest)
+# Or pull the published image (ghcr.io/cyberlandec-oss/magic-blue:latest)
 APP_KEY="base64:..." docker compose -f docker-compose.production.yaml up -d
 
 # Migrations auto-run on boot; to run them manually:

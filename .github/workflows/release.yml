@@ -8,9 +8,10 @@ on:
     types: [published]
   workflow_dispatch:
 
-# coollabsio/shoutrrr -> ghcr.io/coollabsio/shoutrrr
+# Written out instead of using github.repository: that value keeps the repository's
+# upper-case name and Docker rejects image references that are not lower-case.
 env:
-  IMAGE_NAME: ghcr.io/${{ github.repository }}
+  IMAGE_NAME: ghcr.io/cyberlandec-oss/magic-blue
 
 permissions:
   contents: read

@@ -84,12 +84,9 @@ export function ContentAssistantPanel({
             }
 
             try {
-                reservedId = (await usage.reserve(
-                    platform,
-                    brief,
-                    operationKey.current,
-                ))
-                    .generation_id;
+                reservedId = (
+                    await usage.reserve(platform, brief, operationKey.current)
+                ).generation_id;
                 setGenerationId(reservedId);
             } catch {
                 setNotice(

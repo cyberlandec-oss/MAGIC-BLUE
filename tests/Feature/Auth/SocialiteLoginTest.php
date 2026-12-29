@@ -4,7 +4,9 @@ use App\Enums\SocialProvider;
 use App\Exceptions\SocialAuthException;
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Models\WorkspaceInvitation;
 use App\Services\Auth\SocialiteService;
+use App\Support\InstanceSettings;
 use Illuminate\Database\QueryException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
@@ -344,4 +346,21 @@ test('login and register pages expose x and linkedin when enabled', function () 
             ->component('auth/login')
             ->where('providers', $expected),
         );
+});
+
+test('closed registration only lets oauth redeem an invitation sent to the same email', function () {
+    User::factory()->instanceOwner()->create();
+    app(InstanceSettings::class)->update(['registrations_enabled' => false]);
+    [$plain, $hash] = WorkspaceInvitation::generateToken();
+    WorkspaceInvitation::factory()->create(['token' => $hash, 'email' => 'invitee@example.com']);
+    $service = app(SocialiteService::class);
+
+    expect(fn () => $service->loginOrRegister(SocialProvider::Google, fakeSocialiteUser(['email' => 'other@example.com']), $plain))
+        ->toThrow(SocialAuthException::class)
+        ->and(fn () => $service->loginOrRegister(SocialProvider::Google, fakeSocialiteUser(['email' => 'invitee@example.com']), 'fake'))
+        ->toThrow(SocialAuthException::class);
+
+    $result = $service->loginOrRegister(SocialProvider::Google, fakeSocialiteUser(['email' => 'Invitee@example.com']), $plain);
+
+    expect($result->wasRegistered)->toBeTrue();
 });
