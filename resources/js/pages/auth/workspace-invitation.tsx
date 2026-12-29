@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 
+import { roleLabel } from '@/components/settings/member-role-helpers';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, User, Users } from '@/components/ui/icons';
@@ -35,7 +36,7 @@ export default function WorkspaceInvitation({
                             {invitation.workspace_name}
                         </span>
                         <Badge variant="outline" className="capitalize">
-                            {invitation.role}
+                            {roleLabel(invitation.role)}
                         </Badge>
                     </div>
                     <p className="flex items-center gap-2 text-sm text-muted-foreground">

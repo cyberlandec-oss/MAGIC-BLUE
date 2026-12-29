@@ -1,5 +1,15 @@
 import { Crown, Shield, User } from '@/components/ui/icons';
 
+const ROLE_LABELS: Record<string, string> = {
+    owner: 'Owner',
+    admin: 'Admin',
+    member: 'Member',
+};
+
+export function roleLabel(role: string): string {
+    return ROLE_LABELS[role] ?? role;
+}
+
 export function roleIcon(role: string) {
     switch (role) {
         case 'owner':

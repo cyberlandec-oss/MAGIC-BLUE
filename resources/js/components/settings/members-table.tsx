@@ -18,7 +18,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-import { roleBadgeVariant, roleIcon } from './member-role-helpers';
+import { roleBadgeVariant, roleIcon, roleLabel } from './member-role-helpers';
 import type { Member } from './member-types';
 
 export default function MembersTable({
@@ -82,7 +82,7 @@ export default function MembersTable({
                                     <span className="flex items-center gap-1">
                                         {roleIcon(member.role)}
                                         <span className="capitalize">
-                                            {member.role}
+                                            {roleLabel(member.role)}
                                         </span>
                                     </span>
                                 </Badge>

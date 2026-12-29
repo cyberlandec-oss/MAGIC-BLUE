@@ -20,7 +20,7 @@ class PostGifController extends Controller
 
     public function store(AttachGifRequest $request, Post $post): JsonResponse
     {
-        abort_unless($post->status->isEditable(), 422, 'This post can no longer be edited.');
+        abort_unless($post->status->isEditable(), 422, __('This post can no longer be edited.'));
 
         $validated = $request->validated();
 

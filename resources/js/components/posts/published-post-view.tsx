@@ -246,7 +246,7 @@ function PublishedCard({
         target.status === 'published'
             ? postPermalink(target.platform, target.handle, target.remote_id)
             : null;
-    const when = publishedAt ? dayjs(publishedAt).fromNow() : 'now';
+    const when = publishedAt ? dayjs(publishedAt).fromNow() : 'just now';
     const cardMedia = resolveMedia(target, media);
     const sections = target.sections.length > 0 ? target.sections : [''];
     const isThread = sections.length > 1;

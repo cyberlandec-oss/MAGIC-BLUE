@@ -47,9 +47,9 @@ type Props = {
 
 const STATUS_TABS: { value: StatusTab; label: string }[] = [
     { value: 'all', label: 'All' },
-    { value: 'scheduled', label: 'Scheduled' },
+    { value: 'scheduled', label: 'Scheduled posts' },
     { value: 'draft', label: 'Drafts' },
-    { value: 'published', label: 'Published' },
+    { value: 'published', label: 'Published posts' },
     { value: 'missed', label: 'Missed' },
 ];
 

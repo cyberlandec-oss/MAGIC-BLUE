@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import SalesController from '@/actions/App/Http/Controllers/SalesController';
 import Heading from '@/components/common/heading';
+import { index as salesRoute } from '@/routes/sales';
 
 type Campaign = {
     id: string;
@@ -89,7 +90,7 @@ export default function SalesIndex({
     return (
         <>
             <Head title="Campaigns and leads" />
-            <div className="space-y-8">
+            <div className="space-y-8 p-4 md:p-6">
                 <Heading
                     title="Campaigns and leads"
                     description="Internal workspace records only. No outbound messaging, tracking, or revenue attribution."
@@ -296,8 +297,10 @@ export default function SalesIndex({
                                                         Save changes
                                                     </button>
                                                     <span className="text-xs text-muted-foreground">
-                                                        {campaign.leads_count}{' '}
-                                                        leads
+                                                        {campaign.leads_count ===
+                                                        1
+                                                            ? '1 lead'
+                                                            : `${campaign.leads_count} leads`}
                                                     </span>
                                                 </div>
                                             </fieldset>
@@ -525,3 +528,7 @@ export default function SalesIndex({
         </>
     );
 }
+
+SalesIndex.layout = {
+    breadcrumbs: [{ title: 'Campaigns and leads', href: salesRoute().url }],
+};

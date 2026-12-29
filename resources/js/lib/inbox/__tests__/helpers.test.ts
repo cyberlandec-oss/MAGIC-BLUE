@@ -119,7 +119,7 @@ describe('relativeTime', () => {
         const minutesAgo = (n: number) =>
             new Date(Date.now() - n * 60 * 1000).toISOString();
 
-        expect(relativeTime(minutesAgo(0))).toBe('now');
+        expect(relativeTime(minutesAgo(0))).toBe('just now');
         expect(relativeTime(minutesAgo(5))).toBe('5m');
         expect(relativeTime(minutesAgo(3 * 60))).toBe('3h');
         expect(relativeTime(minutesAgo(2 * 24 * 60))).toBe('2d');
