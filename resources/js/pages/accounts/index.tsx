@@ -216,8 +216,9 @@ export default function ConnectedAccounts({
                                     {attentionCount}
                                 </span>
                                 <span className="text-muted-foreground">
-                                    need{attentionCount === 1 ? 's' : ''}{' '}
-                                    attention
+                                    {attentionCount === 1
+                                        ? 'needs attention'
+                                        : 'need attention'}
                                 </span>
                             </span>
                         )}

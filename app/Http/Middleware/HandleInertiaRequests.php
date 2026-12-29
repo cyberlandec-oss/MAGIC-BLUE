@@ -85,6 +85,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'notifications' => fn (): array => $this->notificationsData($request->user()),
             'features' => [
+                'ads' => config()->boolean('instance.ads_planner_enabled'),
+                'assistant' => config()->boolean('assistant.enabled'),
                 'analytics' => app(InstanceSettings::class)->metricsEnabled(),
                 'billing' => (bool) config('subscriptions.enabled'),
                 'engagement' => app(InstanceSettings::class)->engagementEnabled(),
@@ -288,6 +290,10 @@ class HandleInertiaRequests extends Middleware
         }
 
         $repo = (string) config('instance.community.repo');
+
+        if ($repo === '') {
+            return null;
+        }
 
         return [
             'repoUrl' => "https://github.com/{$repo}",

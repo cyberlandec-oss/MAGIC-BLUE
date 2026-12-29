@@ -70,7 +70,7 @@ class SafeImageFetcher
 
         $bytes = $response->body();
         if (strlen($bytes) > self::MAX_BYTES) {
-            throw new RuntimeException('Image exceeds the 8 MiB limit.');
+            throw new RuntimeException(__('Image exceeds the 8 MiB limit.'));
         }
 
         $info = @getimagesizefromstring($bytes);

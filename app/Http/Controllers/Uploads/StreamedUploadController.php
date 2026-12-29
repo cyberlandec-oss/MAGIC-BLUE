@@ -35,7 +35,7 @@ class StreamedUploadController extends Controller
 
         // Reject early when the client honestly declares an over-ceiling size.
         if ((int) $request->header('Content-Length') > $ceiling) {
-            abort(413, 'Video exceeds the maximum allowed size.');
+            abort(413, __('Video exceeds the maximum allowed size.'));
         }
 
         // PHP does NOT enforce post_max_size on a raw PUT body, and Content-Length
@@ -45,7 +45,7 @@ class StreamedUploadController extends Controller
         // reaches ceiling + 1, the source is over the limit and nothing is stored.
         $buffer = fopen('php://temp/maxmemory:'.(8 * 1024 * 1024), 'r+b');
         if ($buffer === false) {
-            abort(500, 'Could not buffer the upload.');
+            abort(500, __('Could not buffer the upload.'));
         }
 
         $source = $request->getContent(asResource: true);
@@ -54,7 +54,7 @@ class StreamedUploadController extends Controller
             $copied = stream_copy_to_stream($source, $buffer, $ceiling + 1);
 
             if ($copied === false || $copied > $ceiling) {
-                abort(413, 'Video exceeds the maximum allowed size.');
+                abort(413, __('Video exceeds the maximum allowed size.'));
             }
 
             rewind($buffer);

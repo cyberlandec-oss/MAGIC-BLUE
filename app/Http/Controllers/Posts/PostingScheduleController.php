@@ -89,6 +89,6 @@ class PostingScheduleController extends Controller
             }
         });
 
-        return back()->with('success', 'Queue saved.');
+        return back()->with('success', __('Queue saved.'));
     }
 }

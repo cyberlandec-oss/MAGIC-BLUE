@@ -37,14 +37,14 @@ class BlueskyConnector
             ]);
 
         if ($sessionResponse->failed()) {
-            throw new RuntimeException('Bluesky rejected those credentials. Check the identifier and app password.');
+            throw new RuntimeException(__('Bluesky rejected those credentials. Check the identifier and app password.'));
         }
 
         $session = $sessionResponse->json();
         $did = (string) ($session['did'] ?? '');
 
         if ($did === '') {
-            throw new RuntimeException('Bluesky did not return an account identity.');
+            throw new RuntimeException(__('Bluesky did not return an account identity.'));
         }
 
         $profileResponse = $this->http
@@ -131,13 +131,13 @@ class BlueskyConnector
     public function assertSafeServiceUrl(string $url): void
     {
         if (parse_url($url, PHP_URL_SCHEME) !== 'https') {
-            throw new RuntimeException('The Bluesky service URL must use https.');
+            throw new RuntimeException(__('The Bluesky service URL must use https.'));
         }
 
         $host = parse_url($url, PHP_URL_HOST);
 
         if (! is_string($host) || $host === '' || $this->isPrivateHost($host)) {
-            throw new RuntimeException('That Bluesky service URL is not allowed.');
+            throw new RuntimeException(__('That Bluesky service URL is not allowed.'));
         }
     }
 

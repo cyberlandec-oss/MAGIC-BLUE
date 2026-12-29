@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Exceptions\CannotDeleteInitialWorkspace;
 use App\Support\FileStorage;
+use App\Support\GeneratedAvatar;
 use Database\Factories\WorkspaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Laravel\Cashier\Billable;
 use Laravel\Cashier\Subscription;
 use Override;
@@ -57,6 +59,26 @@ class Workspace extends Model
             }
 
             $workspace->cancelLiveSubscriptions();
+            $workspace->deleteFilesAfterCommit();
+        });
+    }
+
+    /**
+     * The database cascades to the media rows without firing their model events,
+     * so their files have to be collected here. They go only once the deletion
+     * is final: a rolled-back transaction must not leave rows without files.
+     */
+    private function deleteFilesAfterCommit(): void
+    {
+        $media = PostMedia::query()->withoutGlobalScopes()->where('workspace_id', $this->id)->get();
+        $logo = $this->getRawOriginal('logo');
+
+        DB::afterCommit(function () use ($media, $logo): void {
+            $media->each(fn (PostMedia $item) => $item->deleteFiles());
+
+            if (is_string($logo) && $logo !== '') {
+                FileStorage::disk(FileStorage::publicImageDiskName())->delete($logo);
+            }
         });
     }
 
@@ -129,7 +151,7 @@ class Workspace extends Model
             return FileStorage::url($value, FileStorage::publicImageDiskName());
         }
 
-        return "https://api.dicebear.com/9.x/glass/svg?seed={$this->attributes['id']}";
+        return GeneratedAvatar::dataUri((string) $this->attributes['id']);
     }
 
     /**

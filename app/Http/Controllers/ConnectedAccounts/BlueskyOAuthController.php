@@ -77,14 +77,14 @@ class BlueskyOAuthController extends Controller
         $request->user()->can('create', ConnectedAccount::class) ?: abort(403);
 
         if ($request->filled('error')) {
-            return redirect()->route('accounts.index')->with('error', 'Bluesky did not authorize the connection.');
+            return redirect()->route('accounts.index')->with('error', __('Bluesky did not authorize the connection.'));
         }
 
         $state = (string) $request->query('state');
         $context = $request->session()->pull(self::SESSION_KEY.'.'.$state);
 
         if (! is_array($context)) {
-            return redirect()->route('accounts.index')->with('error', 'Bluesky OAuth state expired. Please try again.');
+            return redirect()->route('accounts.index')->with('error', __('Bluesky OAuth state expired. Please try again.'));
         }
 
         try {
@@ -101,6 +101,6 @@ class BlueskyOAuthController extends Controller
 
         $this->connections->store($data, $request->user());
 
-        return redirect()->route('accounts.index')->with('success', 'Bluesky account connected.');
+        return redirect()->route('accounts.index')->with('success', __('Bluesky account connected.'));
     }
 }

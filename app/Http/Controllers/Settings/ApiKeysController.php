@@ -76,7 +76,7 @@ class ApiKeysController extends Controller
 
         $this->manager->revoke($apiKey);
 
-        return back()->with('success', 'API key revoked.');
+        return back()->with('success', __('API key revoked.'));
     }
 
     private function authorizeManage(User $user, string $workspaceId): void

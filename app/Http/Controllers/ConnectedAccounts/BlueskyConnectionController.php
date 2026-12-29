@@ -40,6 +40,6 @@ class BlueskyConnectionController extends Controller
 
         $this->connections->store($data, $request->user());
 
-        return redirect()->route('accounts.index')->with('success', 'Bluesky account connected.');
+        return redirect()->route('accounts.index')->with('success', __('Bluesky account connected.'));
     }
 }

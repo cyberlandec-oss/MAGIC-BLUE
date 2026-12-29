@@ -1,4 +1,5 @@
 import baseDayjs, { type Dayjs } from 'dayjs';
+import spanish from 'dayjs/locale/es';
 import advancedFormat from 'dayjs/plugin/advancedFormat';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -12,6 +13,11 @@ baseDayjs.extend(advancedFormat);
 baseDayjs.extend(customParseFormat);
 baseDayjs.extend(weekday);
 baseDayjs.extend(relativeTime);
+
+if (__APP_LOCALE__ === 'es') {
+    // The calendar and its server queries are laid out Sunday-first.
+    baseDayjs.locale({ ...spanish, weekStart: 0 });
+}
 
 export const dayjs = baseDayjs;
 export type { Dayjs };

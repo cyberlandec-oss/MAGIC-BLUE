@@ -6,6 +6,7 @@
 /public/hot
 /public/storage
 /public/emoji
+/backups
 /storage/*.key
 /storage/pail
 /resources/js/actions

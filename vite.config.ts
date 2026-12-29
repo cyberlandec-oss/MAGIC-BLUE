@@ -9,7 +9,9 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
+import { localizePlugin } from './localize-plugin';
 import { resolveAppVersion } from './resolve-app-version';
+import spanish from './resources/js/i18n/es.json' with { type: 'json' };
 
 // Copy the emojibase `en` locale into public/ so Frimousse and the emoji
 // typeahead fetch it same-origin. The app's CSP (connect-src 'self') blocks
@@ -82,6 +84,10 @@ export default defineConfig(({ mode }) => {
         ...process.env,
     };
 
+    // Fixed at build time: a bundle speaks one language and carries one brand.
+    const locale = environment.VITE_APP_LOCALE || 'es';
+    const brand = environment.VITE_APP_NAME || 'Redes Sociales Manager';
+
     const appUrl = new URL(environment.APP_URL || 'http://localhost');
     // Prefer VITE_HMR_HOST when accessing the app via a hostname other than
     // APP_URL (e.g. APP_URL=http://localhost but browser opens http://oracle-arm:8000).
@@ -99,6 +105,7 @@ export default defineConfig(({ mode }) => {
         // not need a committed VERSION file. See resolve-app-version.ts.
         define: {
             __APP_VERSION__: JSON.stringify(resolveAppVersion()),
+            __APP_LOCALE__: JSON.stringify(locale),
         },
         server: {
             // Listen on all interfaces so LAN / hostname access works.
@@ -116,6 +123,10 @@ export default defineConfig(({ mode }) => {
             },
         },
         plugins: [
+            localizePlugin({
+                dictionary: locale === 'es' ? spanish : {},
+                brand,
+            }),
             copyEmojiData(),
             laravel({
                 input: ['resources/css/app.css', 'resources/js/app.tsx'],

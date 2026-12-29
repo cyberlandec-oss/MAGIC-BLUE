@@ -92,7 +92,7 @@ class SalesController extends Controller
 
         SalesCampaign::query()->create($data);
 
-        return to_route('sales.index')->with('success', 'Campaign created.');
+        return to_route('sales.index')->with('success', __('Campaign created.'));
     }
 
     public function updateLead(UpdateCrmLeadRequest $request, string $lead): RedirectResponse
@@ -104,7 +104,7 @@ class SalesController extends Controller
 
         $leadModel->update($request->validated());
 
-        return to_route('sales.index')->with('success', 'Lead updated.');
+        return to_route('sales.index')->with('success', __('Lead updated.'));
     }
 
     public function updateCampaign(UpdateSalesCampaignRequest $request, string $campaign): RedirectResponse
@@ -115,7 +115,7 @@ class SalesController extends Controller
         $this->authorize('update', $campaignModel);
         $campaignModel->update($request->validated());
 
-        return to_route('sales.index')->with('success', 'Campaign updated.');
+        return to_route('sales.index')->with('success', __('Campaign updated.'));
     }
 
     public function storeLead(StoreCrmLeadRequest $request): RedirectResponse
@@ -126,7 +126,7 @@ class SalesController extends Controller
 
         CrmLead::query()->create($data);
 
-        return to_route('sales.index')->with('success', 'Lead created.');
+        return to_route('sales.index')->with('success', __('Lead created.'));
     }
 
     public function destroyCampaign(Request $request, string $campaign): RedirectResponse
@@ -137,7 +137,7 @@ class SalesController extends Controller
         $this->authorize('delete', $campaignModel);
         $campaignModel->delete();
 
-        return to_route('sales.index')->with('success', 'Campaign deleted.');
+        return to_route('sales.index')->with('success', __('Campaign deleted.'));
     }
 
     public function destroyLead(Request $request, string $lead): RedirectResponse
@@ -148,6 +148,6 @@ class SalesController extends Controller
         $this->authorize('delete', $leadModel);
         $leadModel->delete();
 
-        return to_route('sales.index')->with('success', 'Lead deleted.');
+        return to_route('sales.index')->with('success', __('Lead deleted.'));
     }
 }

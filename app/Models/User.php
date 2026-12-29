@@ -6,6 +6,7 @@ use App\Casts\NotificationPreferencesCast;
 use App\Enums\InstanceRole;
 use App\Enums\SocialProvider;
 use App\Support\FileStorage;
+use App\Support\GeneratedAvatar;
 use App\Support\Notifications\NotificationPreferences;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -75,7 +76,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable,
             return FileStorage::url($path, FileStorage::publicImageDiskName());
         }
 
-        return "https://api.dicebear.com/9.x/glass/svg?seed={$this->attributes['id']}";
+        return GeneratedAvatar::dataUri((string) $this->attributes['id']);
     }
 
     /**

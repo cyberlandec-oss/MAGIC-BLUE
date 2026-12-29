@@ -9,11 +9,16 @@ use App\Http\Controllers\PublicShareController;
 use App\Http\Controllers\WorkspaceMentionController;
 use App\Http\Middleware\NoIndex;
 use App\Services\Gifs\KlipyClient;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route(auth()->check() ? 'dashboard' : 'login');
 })->name('home');
+
+Route::get('terminos', fn (): View => view('legal.terms'))->name('legal.terms');
+Route::get('privacidad', fn (): View => view('legal.privacy'))->name('legal.privacy');
+Route::get('eliminar-datos', fn (): View => view('legal.data-deletion'))->name('legal.data-deletion');
 
 Route::get('/share/{token}', [PublicShareController::class, 'show'])
     ->middleware([NoIndex::class, 'throttle:30,1'])
@@ -24,11 +29,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('workspace-mentions', [WorkspaceMentionController::class, 'store'])->name('workspace-mentions.store');
     Route::delete('workspace-mentions/{workspaceMention}', [WorkspaceMentionController::class, 'destroy'])->name('workspace-mentions.destroy');
-    Route::post('content-assistant/generations', [ContentAssistantUsageController::class, 'reserve'])->name('content-assistant.generations.reserve');
-    Route::get('content-assistant/quota', [ContentAssistantUsageController::class, 'quota'])->name('content-assistant.quota');
-    Route::post('content-assistant/generations/{generation}/complete', [ContentAssistantUsageController::class, 'complete'])->name('content-assistant.generations.complete');
-    Route::post('content-assistant/generations/{generation}/accept', [ContentAssistantUsageController::class, 'accept'])->name('content-assistant.generations.accept');
-    Route::post('content-assistant/generations/{generation}/release', [ContentAssistantUsageController::class, 'release'])->name('content-assistant.generations.release');
+
+    Route::middleware('config.enabled:assistant.enabled')->group(function (): void {
+        Route::post('content-assistant/generations', [ContentAssistantUsageController::class, 'reserve'])->name('content-assistant.generations.reserve');
+        Route::get('content-assistant/quota', [ContentAssistantUsageController::class, 'quota'])->name('content-assistant.quota');
+        Route::post('content-assistant/generations/{generation}/complete', [ContentAssistantUsageController::class, 'complete'])->name('content-assistant.generations.complete');
+        Route::post('content-assistant/generations/{generation}/accept', [ContentAssistantUsageController::class, 'accept'])->name('content-assistant.generations.accept');
+        Route::post('content-assistant/generations/{generation}/release', [ContentAssistantUsageController::class, 'release'])->name('content-assistant.generations.release');
+    });
 
     // Browsing is a proxied third-party read; throttle it like the media routes.
     // whereIn('catalog', ...) below is a route constraint, so Laravel evaluates it during

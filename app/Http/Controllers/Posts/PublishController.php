@@ -29,13 +29,13 @@ class PublishController extends Controller
 
         if ($post->loadMissing('targets')->targets->isEmpty()) {
             return response()->json([
-                'message' => 'Select at least one account to publish.',
+                'message' => __('Select at least one account to publish.'),
             ], 422);
         }
 
         if (! $subscriptions->canPublish($workspace)) {
             return response()->json([
-                'message' => 'Subscribe to publish this post.',
+                'message' => __('Subscribe to publish this post.'),
                 'billing_url' => route('billing.index'),
             ], 402);
         }
@@ -43,7 +43,7 @@ class PublishController extends Controller
         $blocked = $precheck->blockingTargets($post->loadMissing(['targets.account', 'media']));
         if ($blocked !== []) {
             return response()->json([
-                'message' => "Some accounts can't be published yet.",
+                'message' => __('Some accounts can\'t be published yet.'),
                 'blocked' => $blocked,
             ], 422);
         }

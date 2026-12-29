@@ -297,6 +297,7 @@ describe('ContentAssistantPanel', () => {
         expect(usage.reserve).toHaveBeenCalledWith(
             'linkedin',
             'A product update',
+            expect.any(String),
         );
         expect(usage.complete).toHaveBeenCalledWith(
             'generation-1',

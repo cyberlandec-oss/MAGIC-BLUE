@@ -49,7 +49,7 @@ class StorePostMediaRequest extends FormRequest
         $info = @getimagesize($value->getRealPath());
 
         if (is_array($info) && ($info[0] * $info[1]) > $ceiling) {
-            $fail('The image resolution is too large.');
+            $fail(__('The image resolution is too large.'));
         }
     }
 }

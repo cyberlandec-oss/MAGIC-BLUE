@@ -34,7 +34,7 @@ class LinkedInPageConnectionController extends Controller
         $stash = $request->session()->get(self::SESSION_KEY);
 
         if (! is_array($stash)) {
-            return redirect()->route('accounts.index')->with('error', 'Your LinkedIn connection expired. Please try again.');
+            return redirect()->route('accounts.index')->with('error', __('Your LinkedIn connection expired. Please try again.'));
         }
 
         /** @var array<string, array{id: string, urn: string, name: string, vanityName: string}> $organizations */

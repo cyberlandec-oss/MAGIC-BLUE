@@ -46,7 +46,7 @@
         <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
         <link rel="manifest" href="/site.webmanifest">
-        <meta name="theme-color" content="#101010">
+        <meta name="theme-color" content="#2563eb">
 
         @fonts
 

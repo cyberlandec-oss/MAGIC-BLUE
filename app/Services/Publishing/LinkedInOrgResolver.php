@@ -76,7 +76,7 @@ class LinkedInOrgResolver
         }
 
         if ($token === '') {
-            return LinkedInOrgLookupResult::error('LinkedIn access token unavailable; reconnect the account.');
+            return LinkedInOrgLookupResult::error(__('LinkedIn access token unavailable; reconnect the account.'));
         }
 
         try {

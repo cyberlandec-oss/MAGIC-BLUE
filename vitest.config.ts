@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -7,6 +8,7 @@ import { resolveAppVersion } from './resolve-app-version';
 export default defineConfig({
     define: {
         __APP_VERSION__: JSON.stringify(resolveAppVersion()),
+        __APP_LOCALE__: JSON.stringify('en'),
     },
     plugins: [react()],
     resolve: {

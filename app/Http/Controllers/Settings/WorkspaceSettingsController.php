@@ -50,8 +50,8 @@ class WorkspaceSettingsController extends Controller
             'isOwner' => $user->isOwnerOfWorkspace($workspace->id),
             'canDelete' => $hasAnotherWorkspace && ! $isProtectedInitialWorkspace,
             'deleteDisabledReason' => match (true) {
-                ! $hasAnotherWorkspace => 'You can’t delete your only workspace.',
-                $isProtectedInitialWorkspace => 'The initial workspace of this instance cannot be deleted.',
+                ! $hasAnotherWorkspace => __('You can’t delete your only workspace.'),
+                $isProtectedInitialWorkspace => __('The initial workspace of this instance cannot be deleted.'),
                 default => null,
             },
             'timezone' => $timezone,
@@ -75,7 +75,7 @@ class WorkspaceSettingsController extends Controller
             $path = $request->file('photo')->store('workspace-photos', $disk);
 
             if ($path === false) {
-                return back()->withErrors(['photo' => 'The workspace photo could not be saved.']);
+                return back()->withErrors(['photo' => __('The workspace photo could not be saved.')]);
             }
 
             $validated['logo'] = $path;
@@ -87,7 +87,7 @@ class WorkspaceSettingsController extends Controller
 
         $workspace->update($validated);
 
-        return back()->with('success', 'Workspace updated.');
+        return back()->with('success', __('Workspace updated.'));
     }
 
     public function updateTimezone(UpdateWorkspaceTimezoneRequest $request): RedirectResponse
@@ -102,7 +102,7 @@ class WorkspaceSettingsController extends Controller
             ['timezone' => $request->validated('timezone')],
         );
 
-        return back()->with('success', 'Posting timezone saved.');
+        return back()->with('success', __('Posting timezone saved.'));
     }
 
     public function showMembers(Request $request): Response
@@ -146,7 +146,7 @@ class WorkspaceSettingsController extends Controller
         abort_if($workspace === null, 404);
 
         if ($workspace->members()->whereHas('user', fn ($q) => $q->where('email', $request->validated('email')))->exists()) {
-            return back()->withErrors(['email' => 'This user is already a member.']);
+            return back()->withErrors(['email' => __('This user is already a member.')]);
         }
 
         [$plain, $hash] = WorkspaceInvitation::generateToken();
@@ -169,7 +169,7 @@ class WorkspaceSettingsController extends Controller
                 ->notify(new WorkspaceInviteNotification($invitation, $plain));
         }
 
-        return back()->with('success', 'Invitation sent.');
+        return back()->with('success', __('Invitation sent.'));
     }
 
     public function updateMemberRole(UpdateMemberRoleRequest $request, WorkspaceMembership $membership): RedirectResponse
@@ -180,16 +180,16 @@ class WorkspaceSettingsController extends Controller
         abort_if($workspace === null || $membership->workspace_id !== $workspace->id, 404);
 
         if ($membership->user_id === $user->id) {
-            return back()->withErrors(['role' => 'You cannot change your own role.']);
+            return back()->withErrors(['role' => __('You cannot change your own role.')]);
         }
 
         if ($membership->isOwner()) {
-            return back()->withErrors(['role' => 'Use ownership transfer to change the owner.']);
+            return back()->withErrors(['role' => __('Use ownership transfer to change the owner.')]);
         }
 
         $membership->update(['role' => $request->validated('role')]);
 
-        return back()->with('success', 'Member role updated.');
+        return back()->with('success', __('Member role updated.'));
     }
 
     public function removeMember(Request $request, WorkspaceMembership $membership): RedirectResponse
@@ -201,11 +201,11 @@ class WorkspaceSettingsController extends Controller
         abort_unless($user->hasAllPermissions(['workspace.users.manage'], $workspace->id), 403);
 
         if ($membership->isOwner()) {
-            return back()->withErrors(['error' => 'Cannot remove the workspace owner.']);
+            return back()->withErrors(['error' => __('Cannot remove the workspace owner.')]);
         }
 
         if ($membership->user_id === $user->id) {
-            return back()->withErrors(['error' => 'Use “leave workspace” to remove yourself.']);
+            return back()->withErrors(['error' => __('Use “leave workspace” to remove yourself.')]);
         }
 
         $member = $membership->user;
@@ -216,7 +216,7 @@ class WorkspaceSettingsController extends Controller
             $member->forceFill(['current_workspace_id' => $next?->workspace_id])->save();
         }
 
-        return back()->with('success', 'Member removed.');
+        return back()->with('success', __('Member removed.'));
     }
 
     public function cancelInvitation(Request $request, WorkspaceInvitation $invitation): RedirectResponse
@@ -229,6 +229,6 @@ class WorkspaceSettingsController extends Controller
 
         $invitation->delete();
 
-        return back()->with('success', 'Invitation cancelled.');
+        return back()->with('success', __('Invitation cancelled.'));
     }
 }

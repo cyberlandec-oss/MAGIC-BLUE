@@ -39,8 +39,8 @@ class AccountNeedsAttentionNotification extends Notification implements ShouldQu
     {
         return $this->databasePayload($this->workspaceId, [
             'event' => NotificationType::AccountNeedsAttention->value,
-            'title' => $this->account->platform->label().' account needs attention',
-            'body' => $this->account->handle.' needs to be reconnected.',
+            'title' => __(':label account needs attention', ['label' => $this->account->platform->label()]),
+            'body' => __(':handle needs to be reconnected.', ['handle' => $this->account->handle]),
             'href' => route('accounts.index'),
             'icon' => 'plug',
         ]);
@@ -49,8 +49,8 @@ class AccountNeedsAttentionNotification extends Notification implements ShouldQu
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('A connected account needs attention')
-            ->line($this->account->handle.' needs to be reconnected to keep publishing.')
-            ->action('Reconnect account', route('accounts.index'));
+            ->subject(__('A connected account needs attention'))
+            ->line(__(':handle needs to be reconnected to keep publishing.', ['handle' => $this->account->handle]))
+            ->action(__('Reconnect account'), route('accounts.index'));
     }
 }

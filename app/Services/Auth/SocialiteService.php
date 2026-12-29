@@ -67,7 +67,7 @@ class SocialiteService
             return new SocialiteResult($byEmail, wasRegistered: false);
         }
 
-        if (! $this->settings->registrationsAllowed($invitationToken)) {
+        if (! $this->settings->registrationsAllowed($invitationToken, $email)) {
             throw SocialAuthException::registrationsDisabled();
         }
 

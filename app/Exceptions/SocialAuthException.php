@@ -43,6 +43,6 @@ final class SocialAuthException extends Exception
 
     public static function registrationsDisabled(): self
     {
-        return new self('Registration is disabled for this instance.');
+        return new self(__('Registration is disabled for this instance.'));
     }
 }

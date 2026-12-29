@@ -38,7 +38,7 @@ class AccountSetController extends Controller
     {
         $accountSet->delete();
 
-        return back()->with('success', 'Set deleted.');
+        return back()->with('success', __('Set deleted.'));
     }
 
     /**

@@ -158,7 +158,7 @@ class XConnector implements PublishConnector, RepostConnector
         $token = (string) ($context->credentials['access_token'] ?? '');
 
         if ($token === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'X access token unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('X access token unavailable; reconnect the account.'));
         }
 
         $userId = $context->account->remote_account_id;

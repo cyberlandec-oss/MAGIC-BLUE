@@ -32,7 +32,7 @@ class CreateNewUser implements CreatesNewUsers
 
         if (! $this->settings->registrationsAllowed($invitationToken)) {
             throw ValidationException::withMessages([
-                'email' => 'Registration is disabled for this instance.',
+                'email' => __('Registration is disabled for this instance.'),
             ]);
         }
 

@@ -105,13 +105,13 @@ class MediaStorageService
 
             $meta = $this->probe->probe($temp);
             if ($meta === null) {
-                throw new RuntimeException('The video has no readable duration.');
+                throw new RuntimeException(__('The video has no readable duration.'));
             }
 
             $disk = FileStorage::diskName();
             $path = FileStorage::disk($disk)->putFileAs('media/'.$workspaceId, new File($temp), Str::uuid()->toString().'.mp4');
             if ($path === false) {
-                throw new RuntimeException('Could not store the video.');
+                throw new RuntimeException(__('Could not store the video.'));
             }
 
             return PostMedia::create([

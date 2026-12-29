@@ -40,7 +40,7 @@ class SocialiteController extends Controller
             $oauthUser = $this->driver($resolved)->user();
         } catch (Throwable) {
             return redirect()->route('login')
-                ->with('error', "Unable to sign in with {$resolved->label()}. Please try again.");
+                ->with('error', __('Unable to sign in with :label. Please try again.', ['label' => $resolved->label()]));
         }
 
         if ($authUser = $request->user()) {
@@ -51,7 +51,7 @@ class SocialiteController extends Controller
             }
 
             return redirect()->route('connections.edit')
-                ->with('success', "{$resolved->label()} connected.");
+                ->with('success', __(':label connected.', ['label' => $resolved->label()]));
         }
 
         try {

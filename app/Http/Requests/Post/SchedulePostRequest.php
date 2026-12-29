@@ -31,7 +31,7 @@ class SchedulePostRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'scheduled_at.after' => 'Choose a time in the future — a post can\'t be scheduled in the past.',
+            'scheduled_at.after' => __('Choose a time in the future — a post can\'t be scheduled in the past.'),
         ];
     }
 }

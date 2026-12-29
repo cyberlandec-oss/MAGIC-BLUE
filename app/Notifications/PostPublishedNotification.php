@@ -40,7 +40,7 @@ class PostPublishedNotification extends Notification implements ShouldQueue
 
         return $this->databasePayload($post->workspace_id, [
             'event' => NotificationType::PostPublished->value,
-            'title' => 'Published to '.$this->target->platform->label(),
+            'title' => __('Published to :label', ['label' => $this->target->platform->label()]),
             'body' => $this->identifierLine($post),
             'href' => route('posts.show', $post),
             'icon' => 'check-circle',
@@ -52,10 +52,10 @@ class PostPublishedNotification extends Notification implements ShouldQueue
         $post = $this->target->post()->firstOrFail();
 
         return (new MailMessage)
-            ->subject('Your post was published')
-            ->line('Your post went live on '.$this->target->platform->label().'.')
+            ->subject(__('Your post was published'))
+            ->line(__('Your post went live on :label.', ['label' => $this->target->platform->label()]))
             ->line('"'.$post->excerpt().'"')
-            ->action('View post', route('posts.show', $post));
+            ->action(__('View post'), route('posts.show', $post));
     }
 
     /**

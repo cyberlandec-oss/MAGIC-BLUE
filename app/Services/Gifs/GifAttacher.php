@@ -98,7 +98,7 @@ class GifAttacher
             $url = is_string($variant['url'] ?? null) ? $variant['url'] : null;
 
             if ($url === null || ! $this->isAllowedHost($url)) {
-                throw new RuntimeException('That is not a supported GIF source.');
+                throw new RuntimeException(__('That is not a supported GIF source.'));
             }
 
             $bytes = isset($variant['bytes']) ? (int) $variant['bytes'] : null;
@@ -112,7 +112,7 @@ class GifAttacher
         }
 
         if ($usable === []) {
-            throw new RuntimeException('That GIF is too large to attach.');
+            throw new RuntimeException(__('That GIF is too large to attach.'));
         }
 
         usort($usable, fn (array $a, array $b): int => $b['bytes'] <=> $a['bytes']);
@@ -154,23 +154,23 @@ class GifAttacher
     {
         if ($catalog === 'clip') {
             if ($existing !== []) {
-                throw new RuntimeException('A clip has to be the only attachment on a post.');
+                throw new RuntimeException(__('A clip has to be the only attachment on a post.'));
             }
 
             return;
         }
 
         if ($mime === 'image/gif' && $existing !== []) {
-            throw new RuntimeException('An animated GIF has to go on its own.');
+            throw new RuntimeException(__('An animated GIF has to go on its own.'));
         }
 
         foreach ($existing as $media) {
             if ($media->mime === 'image/gif') {
-                throw new RuntimeException('An animated GIF has to go on its own.');
+                throw new RuntimeException(__('An animated GIF has to go on its own.'));
             }
 
             if ($media->kind === 'video') {
-                throw new RuntimeException('You cannot mix images and video on one post.');
+                throw new RuntimeException(__('You cannot mix images and video on one post.'));
             }
         }
     }
@@ -212,7 +212,7 @@ class GifAttacher
                     // unlink a nonexistent path.
                     $temp = null;
 
-                    throw new RuntimeException('Could not attach that clip.');
+                    throw new RuntimeException(__('Could not attach that clip.'));
                 }
 
                 file_put_contents($temp, $clip['bytes']);
@@ -221,7 +221,7 @@ class GifAttacher
             }
 
             if ($duration === null || $duration < 1) {
-                throw new RuntimeException('That clip has no readable duration, so it cannot be attached.');
+                throw new RuntimeException(__('That clip has no readable duration, so it cannot be attached.'));
             }
 
             $disk = FileStorage::diskName();

@@ -83,7 +83,7 @@ class SyncPipelinesController extends Controller
         if (! $this->gate->canCreateSyncPipeline($workspace)) {
             $max = (int) config('subscriptions.max_sync_pipelines');
             throw ValidationException::withMessages([
-                'name' => "You've reached your plan's limit of {$max} sync pipelines. Delete one to create another.",
+                'name' => __('You\'ve reached your plan\'s limit of :max sync pipelines. Delete one to create another.', ['max' => $max]),
             ]);
         }
 
@@ -115,8 +115,8 @@ class SyncPipelinesController extends Controller
         );
 
         return back()->with('success', $trackedSource
-            ? 'Sync pipeline created and now tracking the source account.'
-            : 'Sync pipeline created.');
+            ? __('Sync pipeline created and now tracking the source account.')
+            : __('Sync pipeline created.'));
     }
 
     /**
@@ -178,7 +178,7 @@ class SyncPipelinesController extends Controller
             $syncPipeline->destinations()->sync($validated['destination_connected_account_ids']);
         }
 
-        return back()->with('success', 'Sync pipeline updated.');
+        return back()->with('success', __('Sync pipeline updated.'));
     }
 
     public function destroy(Request $request, SyncPipeline $syncPipeline): RedirectResponse
@@ -190,7 +190,7 @@ class SyncPipelinesController extends Controller
 
         $syncPipeline->delete();
 
-        return back()->with('success', 'Sync pipeline deleted.');
+        return back()->with('success', __('Sync pipeline deleted.'));
     }
 
     /**
@@ -200,7 +200,7 @@ class SyncPipelinesController extends Controller
     {
         if (in_array($source, array_map(static fn (mixed $id): string => (string) $id, $destinations), true)) {
             throw ValidationException::withMessages([
-                'destination_connected_account_ids' => 'The source account cannot also be a destination.',
+                'destination_connected_account_ids' => __('The source account cannot also be a destination.'),
             ]);
         }
     }

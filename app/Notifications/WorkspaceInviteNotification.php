@@ -50,8 +50,8 @@ class WorkspaceInviteNotification extends Notification implements ShouldQueue
     {
         return $this->databasePayload(null, [
             'event' => NotificationType::WorkspaceInvite->value,
-            'title' => 'Workspace invitation',
-            'body' => $this->invitation->workspace->name.' invited you to collaborate.',
+            'title' => __('Workspace invitation'),
+            'body' => __(':workspace invited you to collaborate.', ['workspace' => $this->invitation->workspace->name]),
             'href' => route('workspace.invitation', $this->plainToken),
             'icon' => 'users',
             'invited_workspace_id' => $this->invitation->workspace_id,
@@ -64,9 +64,9 @@ class WorkspaceInviteNotification extends Notification implements ShouldQueue
         $url = route('workspace.invitation', $this->plainToken);
 
         return (new MailMessage)
-            ->subject('You have been invited to a workspace')
-            ->line($this->invitation->workspace->name.' has invited you to collaborate.')
-            ->action('Accept invitation', $url)
-            ->line('This invitation expires on '.$this->invitation->expires_at->toDayDateTimeString().'.');
+            ->subject(__('You have been invited to a workspace'))
+            ->line(__(':workspace has invited you to collaborate.', ['workspace' => $this->invitation->workspace->name]))
+            ->action(__('Accept invitation'), $url)
+            ->line(__('This invitation expires on :date.', ['date' => $this->invitation->expires_at->isoFormat('LLLL')]));
     }
 }

@@ -26,6 +26,6 @@ class EmailVerificationNotificationSentResponse implements EmailVerificationNoti
             return new JsonResponse('', 202);
         }
 
-        return back()->with('success', 'A new verification link has been sent to your email address.');
+        return back()->with('success', __('A new verification link has been sent to your email address.'));
     }
 }

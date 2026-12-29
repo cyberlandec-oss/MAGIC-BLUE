@@ -37,7 +37,7 @@ class ReplyFailedNotification extends Notification implements ShouldQueue
     {
         return $this->databasePayload($this->reply->workspace_id, [
             'event' => NotificationType::ReplyFailed->value,
-            'title' => 'Reply failed to send',
+            'title' => __('Reply failed to send'),
             'body' => $this->reason ?? $this->reply->text,
             'href' => '/engagement',
             'icon' => 'alert-triangle',
@@ -47,9 +47,9 @@ class ReplyFailedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your reply failed to send')
-            ->line('We could not post your reply on '.$this->reply->platform->label().'.')
+            ->subject(__('Your reply failed to send'))
+            ->line(__('We could not post your reply on :label.', ['label' => $this->reply->platform->label()]))
             ->when($this->reason !== null, fn (MailMessage $mail): MailMessage => $mail->line($this->reason))
-            ->action('Open inbox', url('/engagement'));
+            ->action(__('Open inbox'), url('/engagement'));
     }
 }

@@ -18,7 +18,7 @@ class WorkspaceInvitationService
         $invitation = WorkspaceInvitation::findByToken($plainToken);
 
         if (! $invitation) {
-            return new InvitationAcceptanceResult(false, 'Invalid invitation token.', 'error');
+            return new InvitationAcceptanceResult(false, __('Invalid invitation token.'), 'error');
         }
 
         return $this->accept($invitation, $user);
@@ -28,18 +28,18 @@ class WorkspaceInvitationService
     {
         if (! $invitation->isValid()) {
             $message = $invitation->isExpired()
-                ? 'This invitation has expired.'
-                : 'This invitation has already been accepted.';
+                ? __('This invitation has expired.')
+                : __('This invitation has already been accepted.');
 
             return new InvitationAcceptanceResult(false, $message, 'error');
         }
 
         if (! hash_equals(mb_strtolower($invitation->email), mb_strtolower($user->email))) {
-            return new InvitationAcceptanceResult(false, 'This invitation is for a different email address.', 'error');
+            return new InvitationAcceptanceResult(false, __('This invitation is for a different email address.'), 'error');
         }
 
         if ($user->isMemberOfWorkspace($invitation->workspace_id)) {
-            return new InvitationAcceptanceResult(false, 'You are already a member of this workspace.', 'warning');
+            return new InvitationAcceptanceResult(false, __('You are already a member of this workspace.'), 'warning');
         }
 
         DB::transaction(function () use ($invitation, $user): void {
@@ -63,6 +63,6 @@ class WorkspaceInvitationService
 
         $inviter?->notify(new WorkspaceInviteAcceptedNotification($invitation, $user));
 
-        return new InvitationAcceptanceResult(true, 'Successfully joined the workspace!', 'success');
+        return new InvitationAcceptanceResult(true, __('Successfully joined the workspace!'), 'success');
     }
 }

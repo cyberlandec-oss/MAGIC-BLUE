@@ -39,7 +39,7 @@ class DiscordPublishConnector implements PublishConnector
         $webhookUrl = (string) ($context->credentials['webhook_url'] ?? '');
 
         if ($webhookUrl === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'Discord webhook unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('Discord webhook unavailable; reconnect the account.'));
         }
 
         $segments = array_values(array_filter(
@@ -49,7 +49,7 @@ class DiscordPublishConnector implements PublishConnector
 
         if ($segments === []) {
             if ($context->media === []) {
-                return PublishResult::failure(ErrorKind::Validation, 'Discord requires text or media.');
+                return PublishResult::failure(ErrorKind::Validation, __('Discord requires text or media.'));
             }
 
             $segments = [''];
@@ -144,7 +144,7 @@ class DiscordPublishConnector implements PublishConnector
         }
 
         if ($webhookUrl === '') {
-            throw new RuntimeException('Discord webhook unavailable; reconnect the account.');
+            throw new RuntimeException(__('Discord webhook unavailable; reconnect the account.'));
         }
 
         foreach ($ids as $id) {

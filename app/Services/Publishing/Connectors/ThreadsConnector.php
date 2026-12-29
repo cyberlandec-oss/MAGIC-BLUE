@@ -55,7 +55,7 @@ class ThreadsConnector implements PublishConnector
         $token = (string) ($context->credentials['access_token'] ?? '');
 
         if ($token === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'Threads access token unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('Threads access token unavailable; reconnect the account.'));
         }
 
         $threadsUserId = (string) $context->account->remote_account_id;
@@ -70,7 +70,7 @@ class ThreadsConnector implements PublishConnector
         // container with empty text), matching Facebook/Instagram — only a post
         // with neither text nor media anywhere is a real error.
         if (! $hasText && $context->media === []) {
-            return PublishResult::failure(ErrorKind::Validation, 'Threads requires text or media');
+            return PublishResult::failure(ErrorKind::Validation, __('Threads requires text or media'));
         }
 
         $remoteIds = $context->target->remote_ids ?? [];
@@ -335,7 +335,7 @@ class ThreadsConnector implements PublishConnector
         }
 
         if ($token === '') {
-            throw new RuntimeException('Threads access token unavailable; reconnect the account.');
+            throw new RuntimeException(__('Threads access token unavailable; reconnect the account.'));
         }
 
         foreach ($ids as $id) {

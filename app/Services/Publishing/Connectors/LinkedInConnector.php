@@ -63,7 +63,7 @@ class LinkedInConnector implements PublishConnector, RepostConnector
         $token = (string) ($context->credentials['access_token'] ?? '');
 
         if ($token === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'LinkedIn access token unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('LinkedIn access token unavailable; reconnect the account.'));
         }
 
         if (($context->target->remote_id ?? null) !== null) {
@@ -156,7 +156,7 @@ class LinkedInConnector implements PublishConnector, RepostConnector
         $token = (string) ($context->credentials['access_token'] ?? '');
 
         if ($token === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'LinkedIn access token unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('LinkedIn access token unavailable; reconnect the account.'));
         }
 
         $body = [
@@ -606,7 +606,7 @@ class LinkedInConnector implements PublishConnector, RepostConnector
         }
 
         if ($token === '') {
-            throw new RuntimeException('LinkedIn access token unavailable; reconnect the account.');
+            throw new RuntimeException(__('LinkedIn access token unavailable; reconnect the account.'));
         }
 
         $response = $this->http

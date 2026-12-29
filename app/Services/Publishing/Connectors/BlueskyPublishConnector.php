@@ -210,7 +210,7 @@ class BlueskyPublishConnector implements PublishConnector, RepostConnector
         $subjectUri = (string) $context->target->remote_id;
 
         if ($jwt === '' || $subjectUri === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'Bluesky session unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('Bluesky session unavailable; reconnect the account.'));
         }
 
         try {

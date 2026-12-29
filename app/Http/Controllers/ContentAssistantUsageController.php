@@ -55,7 +55,7 @@ class ContentAssistantUsageController extends Controller
         $completed = $service->complete($model, (string) $data['suggestion']);
 
         if ($completed->status !== 'completed') {
-            return response()->json(['message' => 'The assistant reservation has expired.'], Response::HTTP_GONE);
+            return response()->json(['message' => __('The assistant reservation has expired.')], Response::HTTP_GONE);
         }
 
         return response()->json(['generation_id' => $completed->id, 'status' => $completed->status]);
@@ -70,7 +70,7 @@ class ContentAssistantUsageController extends Controller
         $accepted = $service->accept($model);
 
         if ($accepted->status !== 'completed') {
-            return response()->json(['message' => 'The assistant generation is not complete.'], Response::HTTP_CONFLICT);
+            return response()->json(['message' => __('The assistant generation is not complete.')], Response::HTTP_CONFLICT);
         }
 
         return response()->json(['generation_id' => $accepted->id, 'status' => $accepted->status, 'accepted' => $accepted->accepted]);

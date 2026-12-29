@@ -25,7 +25,7 @@ class PostScheduleController extends Controller
             }
 
             return response()->json([
-                'message' => 'Subscribe to publish this post.',
+                'message' => __('Subscribe to publish this post.'),
                 'billing_url' => route('billing.index'),
             ], 402);
         }

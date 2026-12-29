@@ -113,3 +113,55 @@ test('login screen knows public registration is disabled', function () {
             ->where('canRegister', false)
             ->where('registrationDisabledMessage', 'Registration is disabled for this instance.'));
 });
+
+test('closed registration rejects tokens that are not a pending invitation', function (Closure $token) {
+    User::factory()->instanceOwner()->create();
+    app(InstanceSettings::class)->update(['registrations_enabled' => false]);
+
+    $plain = $token();
+
+    $this->get(route('register', ['invitation' => $plain]))
+        ->assertRedirect(route('login', absolute: false));
+
+    $this->post(route('register.store'), [
+        'invitation' => $plain,
+        'name' => 'Intruder',
+        'email' => 'intruder@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertSessionHasErrors('email');
+
+    expect(User::where('email', 'intruder@example.com')->exists())->toBeFalse();
+    $this->assertGuest();
+})->with([
+    'made-up token' => [fn (): string => 'not-a-real-token'],
+    'expired invitation' => [function (): string {
+        [$plain, $hash] = WorkspaceInvitation::generateToken();
+        WorkspaceInvitation::factory()->create(['token' => $hash, 'expires_at' => now()->subDay()]);
+
+        return $plain;
+    }],
+    'accepted invitation' => [function (): string {
+        [$plain, $hash] = WorkspaceInvitation::generateToken();
+        WorkspaceInvitation::factory()->create(['token' => $hash])->markAsAccepted();
+
+        return $plain;
+    }],
+]);
+
+test('closed registration still accepts a pending invitation', function () {
+    User::factory()->instanceOwner()->create();
+    app(InstanceSettings::class)->update(['registrations_enabled' => false]);
+    [$plain, $hash] = WorkspaceInvitation::generateToken();
+    WorkspaceInvitation::factory()->create(['token' => $hash, 'email' => 'invitee@example.com']);
+
+    $this->post(route('register.store'), [
+        'invitation' => $plain,
+        'name' => 'Invitee',
+        'email' => 'invitee@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertSessionHasNoErrors();
+
+    expect(User::where('email', 'invitee@example.com')->exists())->toBeTrue();
+});

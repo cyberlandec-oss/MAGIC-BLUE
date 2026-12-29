@@ -41,14 +41,13 @@ class NewRepliesNotification extends Notification implements ShouldQueue
     {
         $post = $this->target->post()->firstOrFail();
         $handle = $this->target->account?->handle;
-        $noun = $this->count === 1 ? 'reply' : 'replies';
 
         // Task 10 introduces the engagement.index named route; switch to route() once it exists.
         $href = '/engagement?target='.$this->target->id.'&unread=1';
 
         return $this->databasePayload($post->workspace_id, [
             'event' => NotificationType::NewReplies->value,
-            'title' => $this->count.' new '.$noun.' on '.$this->target->platform->label(),
+            'title' => __($this->count === 1 ? ':count new reply on :label' : ':count new replies on :label', ['count' => $this->count, 'label' => $this->target->platform->label()]),
             'body' => ($handle !== null ? $handle.' · ' : '').$post->excerpt(),
             'href' => $href,
             'icon' => 'message-circle',

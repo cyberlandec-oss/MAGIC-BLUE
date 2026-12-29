@@ -67,7 +67,7 @@ trait StoresPresignedVideo
         if ($size > Platform::maxVideoBytesCeiling()) {
             Storage::disk($disk)->delete($key);
             Log::warning('Rejected oversize video upload', [...$logContext, 'size' => $size]);
-            abort(422, 'Video exceeds the maximum allowed size.');
+            abort(422, __('Video exceeds the maximum allowed size.'));
         }
 
         // The only server-side content check: confirm the bytes are really an MP4 container
@@ -76,7 +76,7 @@ trait StoresPresignedVideo
         if (! $this->looksLikeMp4($disk, $key)) {
             Storage::disk($disk)->delete($key);
             Log::warning('Rejected non-MP4 video upload', $logContext);
-            abort(422, 'Uploaded file is not a valid MP4 video.');
+            abort(422, __('Uploaded file is not a valid MP4 video.'));
         }
 
         $final = 'media/'.$workspaceId.'/'.Str::uuid().'.mp4';
@@ -111,7 +111,7 @@ trait StoresPresignedVideo
         // Must start with the exact workspace prefix — no path traversal allowed.
         if (! str_starts_with($key, $prefix)) {
             Log::warning('Rejected upload key outside workspace prefix', ['workspace_id' => $workspaceId, 'key' => $key]);
-            abort(422, 'Invalid upload key.');
+            abort(422, __('Invalid upload key.'));
         }
 
         $remainder = substr($key, strlen($prefix));
@@ -119,7 +119,7 @@ trait StoresPresignedVideo
         // Remainder must be exactly: <uuid>.mp4 (no subdirectories, no "..", no extra segments)
         if (! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4$/i', $remainder)) {
             Log::warning('Rejected malformed upload key', ['workspace_id' => $workspaceId, 'key' => $key]);
-            abort(422, 'Invalid upload key.');
+            abort(422, __('Invalid upload key.'));
         }
     }
 

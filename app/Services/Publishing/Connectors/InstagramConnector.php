@@ -60,7 +60,7 @@ class InstagramConnector implements PublishConnector
         $token = (string) ($context->credentials['access_token'] ?? '');
 
         if ($token === '') {
-            return PublishResult::failure(ErrorKind::AuthExpired, 'Instagram access token unavailable; reconnect the account.');
+            return PublishResult::failure(ErrorKind::AuthExpired, __('Instagram access token unavailable; reconnect the account.'));
         }
 
         if (($context->target->remote_id ?? null) !== null) {
@@ -78,7 +78,7 @@ class InstagramConnector implements PublishConnector
         }
 
         if ($context->media === []) {
-            return PublishResult::failure(ErrorKind::Validation, 'Instagram requires at least one image or video');
+            return PublishResult::failure(ErrorKind::Validation, __('Instagram requires at least one image or video'));
         }
 
         $igUserId = (string) $context->account->remote_account_id;
@@ -341,7 +341,7 @@ class InstagramConnector implements PublishConnector
         }
 
         if ($token === '') {
-            throw new RuntimeException('Instagram access token unavailable; reconnect the account.');
+            throw new RuntimeException(__('Instagram access token unavailable; reconnect the account.'));
         }
 
         // IG media deletion is generally unsupported via the Graph API; best-effort the

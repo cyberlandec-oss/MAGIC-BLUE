@@ -114,6 +114,7 @@
         "types": ["node", "@testing-library/jest-dom"]
     },
     "include": [
+        "localize-plugin.ts",
         "resources/js/**/*.ts",
         "resources/js/**/*.d.ts",
         "resources/js/**/*.tsx",

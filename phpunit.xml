@@ -19,6 +19,11 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_NAME" value="Shoutrrr" force="true"/>
+        <env name="APP_LOCALE" value="en" force="true"/>
+        <env name="SHOUTRRR_GITHUB_REPO" value="coollabsio/shoutrrr" force="true"/>
+        <env name="CONTENT_ASSISTANT_ENABLED" value="true" force="true"/>
+        <env name="ADS_PLANNER_ENABLED" value="true" force="true"/>
         <env name="APP_CONFIG_CACHE" value="/tmp/rsmanager-testing-config.php" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

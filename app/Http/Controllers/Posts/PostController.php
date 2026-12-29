@@ -138,11 +138,11 @@ class PostController extends Controller
         // so the endpoint contract can't be bypassed for a draft/scheduled post.
         in_array($post->status, [
             PostStatus::Published, PostStatus::Partial, PostStatus::Failed, PostStatus::Missed,
-        ], true) ?: abort(422, 'This post cannot be copied to a draft.');
+        ], true) ?: abort(422, __('This post cannot be copied to a draft.'));
 
         $draft = $duplicator->duplicate($post);
 
-        return redirect()->route('posts.show', $draft)->with('success', 'Copied to a new draft.');
+        return redirect()->route('posts.show', $draft)->with('success', __('Copied to a new draft.'));
     }
 
     public function destroy(Request $request, Post $post): RedirectResponse
@@ -158,7 +158,7 @@ class PostController extends Controller
         if (! $needsRemoteCleanup) {
             $post->delete();
 
-            return redirect()->route('posts.index')->with('success', 'Post deleted.');
+            return redirect()->route('posts.index')->with('success', __('Post deleted.'));
         }
 
         $targetsToDelete = DB::transaction(function () use ($post) {
@@ -188,7 +188,7 @@ class PostController extends Controller
 
         $targetsToDelete->each(fn (PostTarget $target) => DeletePostTarget::dispatch($target));
 
-        return redirect()->route('posts.index')->with('success', 'Post deleted from connected accounts where possible.');
+        return redirect()->route('posts.index')->with('success', __('Post deleted from connected accounts where possible.'));
     }
 
     private function hasRemotePosts(PostTarget $target): bool

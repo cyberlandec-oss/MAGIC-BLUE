@@ -65,7 +65,7 @@ class FortifyServiceProvider extends ServiceProvider
             return Inertia::render('auth/login', [
                 'canResetPassword' => Features::enabled(Features::resetPasswords()),
                 'canRegister' => $canRegister,
-                'registrationDisabledMessage' => $canRegister ? null : 'Registration is disabled for this instance.',
+                'registrationDisabledMessage' => $canRegister ? null : __('Registration is disabled for this instance.'),
                 'status' => $request->session()->get('status'),
                 'providers' => SocialProvider::enabledProvidersWithLabels(),
                 'invitation' => $request->query('invitation'),

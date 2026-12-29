@@ -199,7 +199,7 @@ class OAuthConnectionController extends Controller
             'person' => $person,
             'organizations' => array_values($stashedOrganizations),
             'organizationDiscoveryStatus' => $discovery->status->value,
-            'organizationDiscoveryMessage' => $discovery->status->userMessage(),
+            'organizationDiscoveryMessage' => __($discovery->status->userMessage()),
         ]);
     }
 
@@ -210,7 +210,7 @@ class OAuthConnectionController extends Controller
 
     private function successMessage(Platform $platform): string
     {
-        return "{$platform->label()} account connected.";
+        return __(':label account connected.', ['label' => $platform->label()]);
     }
 
     private function hasSuccessfulConnectionFlash(Request $request, Platform $platform): bool
@@ -224,8 +224,8 @@ class OAuthConnectionController extends Controller
     private function denialMessage(Platform $platform, string $error): string
     {
         return match ($error) {
-            'access_denied' => "You declined to connect your {$platform->label()} account.",
-            default => "{$platform->label()} couldn't complete the connection. Please try again.",
+            'access_denied' => __('You declined to connect your :label account.', ['label' => $platform->label()]),
+            default => __(':label couldn\'t complete the connection. Please try again.', ['label' => $platform->label()]),
         };
     }
 
@@ -238,9 +238,9 @@ class OAuthConnectionController extends Controller
         $message = $exception->getMessage();
 
         return match (true) {
-            str_contains($message, 'scope') => "Your {$platform->label()} app is missing a required permission. Check the app's configured scopes/permissions, then try again.",
-            str_contains($message, '401'), str_contains($message, '403'), str_contains($message, 'Unauthorized'), str_contains($message, 'Forbidden') => "{$platform->label()} refused the request. Check your {$platform->label()} app's credentials and permissions, then try again.",
-            default => "We couldn't connect your {$platform->label()} account. Please try again.",
+            str_contains($message, 'scope') => __('Your :label app is missing a required permission. Check the app\'s configured scopes/permissions, then try again.', ['label' => $platform->label()]),
+            str_contains($message, '401'), str_contains($message, '403'), str_contains($message, 'Unauthorized'), str_contains($message, 'Forbidden') => __(':label refused the request. Check your :label app\'s credentials and permissions, then try again.', ['label' => $platform->label()]),
+            default => __('We couldn\'t connect your :label account. Please try again.', ['label' => $platform->label()]),
         };
     }
 

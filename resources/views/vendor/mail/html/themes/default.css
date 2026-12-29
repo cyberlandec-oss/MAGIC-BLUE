@@ -11,7 +11,7 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 
 body {
     -webkit-text-size-adjust: none;
-    background-color: #f5f8ee;
+    background-color: #f4f6fb;
     color: #52525b;
     height: 100%;
     line-height: 1.4;
@@ -29,7 +29,7 @@ blockquote {
 }
 
 a {
-    color: #3d6500;
+    color: #1d4ed8;
 }
 
 a img {
@@ -81,7 +81,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f5f8ee;
+    background-color: #f4f6fb;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -126,9 +126,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f5f8ee;
-    border-bottom: 1px solid #f5f8ee;
-    border-top: 1px solid #f5f8ee;
+    background-color: #f4f6fb;
+    border-bottom: 1px solid #f4f6fb;
+    border-top: 1px solid #f4f6fb;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -241,11 +241,12 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #7dd000;
-    border-bottom: 10px solid #7dd000;
-    border-left: 22px solid #7dd000;
-    border-right: 22px solid #7dd000;
-    border-top: 10px solid #7dd000;
+    background-color: #2563eb;
+    border-bottom: 10px solid #2563eb;
+    border-left: 22px solid #2563eb;
+    border-right: 22px solid #2563eb;
+    border-top: 10px solid #2563eb;
+    color: #ffffff;
 }
 
 .button-green,

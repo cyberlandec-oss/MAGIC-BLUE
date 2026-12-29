@@ -47,7 +47,7 @@ class BlueskyOAuthConnector
         };
 
         if ($identifier !== null && $identifier !== '' && $did === null) {
-            throw new RuntimeException('Could not verify that Bluesky handle. Check the handle or leave it blank to choose on Bluesky.');
+            throw new RuntimeException(__('Could not verify that Bluesky handle. Check the handle or leave it blank to choose on Bluesky.'));
         }
 
         try {
@@ -100,7 +100,7 @@ class BlueskyOAuthConnector
                 'pds' => $pds,
                 'issuer' => $issuer,
             ]);
-            throw new RuntimeException('Bluesky OAuth could not start. Please try the app-password option for now.');
+            throw new RuntimeException(__('Bluesky OAuth could not start. Please try the app-password option for now.'));
         }
 
         $authorizationEndpoint = (string) $metadata['authorization_endpoint'];
@@ -132,7 +132,7 @@ class BlueskyOAuthConnector
     public function callback(string $code, string $issuer, array $context): ConnectedAccountData
     {
         if ($issuer !== ($context['issuer'] ?? null)) {
-            throw new RuntimeException('Bluesky returned from an unexpected authorization server.');
+            throw new RuntimeException(__('Bluesky returned from an unexpected authorization server.'));
         }
 
         /** @var array{kty: string, crv: string, x: string, y: string, d: string} $key */
@@ -165,7 +165,7 @@ class BlueskyOAuthConnector
 
         $did = (string) $response->json('sub');
         if ($did === '' || ($context['expected_did'] && $did !== $context['expected_did'])) {
-            throw new RuntimeException('Bluesky returned a different account than the one requested.');
+            throw new RuntimeException(__('Bluesky returned a different account than the one requested.'));
         }
 
         $pds = (string) ($context['pds'] ?? 'https://bsky.social');
@@ -273,7 +273,7 @@ class BlueskyOAuthConnector
                 'url' => $url,
                 'error' => $e->getMessage(),
             ]);
-            throw new RuntimeException('Could not reach the Bluesky authorization server. Please try again.');
+            throw new RuntimeException(__('Could not reach the Bluesky authorization server. Please try again.'));
         }
 
         $freshNonce = $response->header('DPoP-Nonce');

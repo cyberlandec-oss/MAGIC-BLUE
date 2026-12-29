@@ -8,6 +8,7 @@ use App\Enums\InstanceRole;
 use App\Enums\Platform;
 use App\Models\InstanceSetting;
 use App\Models\User;
+use App\Models\WorkspaceInvitation;
 use Illuminate\Support\Facades\Cache;
 
 class InstanceSettings
@@ -118,17 +119,33 @@ class InstanceSettings
         return $this->platformEnabledValues('platforms_enabled');
     }
 
-    public function registrationsAllowed(?string $invitationToken = null): bool
+    /**
+     * Whether a new account may be created. While registration is closed, only a
+     * pending invitation opens it: the token must exist, be unexpired and not yet
+     * accepted. Pass the email when it is known independently of the invitation
+     * (OAuth) so an invitation cannot be redeemed by a different address.
+     */
+    public function registrationsAllowed(?string $invitationToken = null, ?string $email = null): bool
     {
         if (! $this->ownerExists()) {
             return true;
         }
 
-        if ($invitationToken !== null && $invitationToken !== '') {
+        if ($this->registrationsEnabled()) {
             return true;
         }
 
-        return $this->registrationsEnabled();
+        if ($invitationToken === null || $invitationToken === '') {
+            return false;
+        }
+
+        $invitation = WorkspaceInvitation::findByToken($invitationToken);
+
+        if ($invitation === null || ! $invitation->isValid()) {
+            return false;
+        }
+
+        return $email === null || mb_strtolower($invitation->email) === mb_strtolower($email);
     }
 
     public function ownerExists(): bool
