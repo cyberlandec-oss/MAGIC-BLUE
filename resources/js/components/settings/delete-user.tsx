@@ -51,10 +51,10 @@ export default function DeleteUser() {
                             Are you sure you want to delete your account?
                         </DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
+                            Your account and the workspaces only you use will be
+                            permanently deleted. Posts you made in other
+                            people&apos;s workspaces stay with their owner.
+                            Enter your password to confirm.
                         </DialogDescription>
 
                         <Form

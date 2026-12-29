@@ -6,11 +6,14 @@ use App\Enums\WorkspaceRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\Post;
+use App\Models\PostShare;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceMembership;
 use App\Support\FileStorage;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -100,6 +103,8 @@ class ProfileController extends Controller
             Workspace::whereIn('id', $ownedMemberships->pluck('workspace_id'))
                 ->each(fn (Workspace $workspace) => $workspace->delete());
 
+            $this->handOverRemainingWork($user);
+
             Auth::logout();
 
             $user->delete();
@@ -113,5 +118,32 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    /**
+     * Posts and share links the user made in other people's workspaces belong to
+     * those workspaces, so their owners take them over instead of losing them.
+     */
+    private function handOverRemainingWork(User $user): void
+    {
+        $workspaces = Workspace::query()
+            ->whereIn('id', Post::withoutGlobalScopes()
+                ->where(fn (Builder $query) => $query
+                    ->where('author_id', $user->id)
+                    ->orWhereIn('id', PostShare::query()->where('created_by', $user->id)->select('post_id')))
+                ->select('workspace_id'))
+            ->get();
+
+        foreach ($workspaces as $workspace) {
+            PostShare::query()
+                ->where('created_by', $user->id)
+                ->whereIn('post_id', Post::withoutGlobalScopes()->where('workspace_id', $workspace->id)->select('id'))
+                ->update(['created_by' => $workspace->owner_id]);
+
+            Post::withoutGlobalScopes()
+                ->where('workspace_id', $workspace->id)
+                ->where('author_id', $user->id)
+                ->update(['author_id' => $workspace->owner_id]);
+        }
     }
 }

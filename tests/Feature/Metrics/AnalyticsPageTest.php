@@ -710,3 +710,10 @@ test('disconnecting an account removes it from cached analytics', function (): v
             ->has('accounts', 1)
             ->where('accounts.0.id', $keptAccount->id));
 });
+
+test('analytics uses the timezone chosen in the workspace settings', function (): void {
+    $this->actingAs($this->user)->put(route('settings.workspace.timezone'), ['timezone' => 'America/Guayaquil'])->assertSessionHasNoErrors();
+
+    $this->actingAs($this->user)->get(route('analytics.index'))
+        ->assertInertia(fn ($page) => $page->where('filters.timezone', 'America/Guayaquil'));
+});
