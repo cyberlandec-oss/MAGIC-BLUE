@@ -163,7 +163,9 @@ class AnalyticsController extends Controller
             $platform = $selectedAccount->platform->value;
         }
 
-        $now = Date::now($workspace->timezone);
+        // The timezone people pick in settings is stored on the posting schedule.
+        $timezone = $workspace->postingSchedule->timezone ?? $workspace->timezone;
+        $now = Date::now($timezone);
         $from = $now->copy()->subDays($days);
         $to = $now;
         $previousFrom = $from->copy()->subDays($days);
@@ -173,7 +175,7 @@ class AnalyticsController extends Controller
             'platform' => $platform,
             'account_id' => $accountId,
             'workspace_id' => $workspaceId,
-            'timezone' => $workspace->timezone,
+            'timezone' => $timezone,
             'from' => $from,
             'to' => $to,
             'previous_from' => $previousFrom,

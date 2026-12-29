@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Post;
+use App\Models\PostShare;
 use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -161,6 +164,25 @@ test('user can delete their account', function () {
 
     $this->assertGuest();
     $this->assertNull($user->fresh());
+});
+
+test('deleting an account hands its posts and share links in a shared workspace to the owner', function () {
+    $owner = User::factory()->create();
+    $workspace = Workspace::factory()->create(['owner_id' => $owner->id]);
+    $member = User::factory()->create();
+    $post = Post::factory()->create(['workspace_id' => $workspace->id, 'author_id' => $member->id]);
+    $ownersPost = Post::factory()->create(['workspace_id' => $workspace->id, 'author_id' => $owner->id]);
+    $share = PostShare::factory()->create(['post_id' => $ownersPost->id, 'created_by' => $member->id]);
+
+    $this
+        ->actingAs($member)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('home'));
+
+    expect($member->fresh())->toBeNull()
+        ->and(Post::withoutGlobalScopes()->find($post->id)?->author_id)->toBe($owner->id)
+        ->and($share->fresh()?->created_by)->toBe($owner->id);
 });
 
 test('correct password must be provided to delete account', function () {
