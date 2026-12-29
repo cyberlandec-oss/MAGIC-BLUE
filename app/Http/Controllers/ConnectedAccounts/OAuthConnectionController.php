@@ -16,8 +16,6 @@ use App\Support\InstanceSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Inertia\Inertia;
-use Inertia\Response as InertiaResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\AbstractProvider;
 use Laravel\Socialite\Two\InvalidStateException;
@@ -44,7 +42,7 @@ class OAuthConnectionController extends Controller
         return $this->driver($resolved)->setScopes($this->scopesFor($resolved))->redirect();
     }
 
-    public function callback(Request $request, string $platform): RedirectResponse|InertiaResponse
+    public function callback(Request $request, string $platform): RedirectResponse
     {
         $resolved = $this->resolveOAuthPlatform($platform);
 
@@ -81,7 +79,7 @@ class OAuthConnectionController extends Controller
         }
 
         if (! $oauthUser instanceof SocialiteUser) {
-            return $this->failed("We couldn't read your {$resolved->label()} profile. Please try again.");
+            return $this->failed(__('We couldn\'t read your :label profile. Please try again.', ['label' => $resolved->label()]));
         }
 
         $data = ConnectedAccountData::fromSocialite($resolved, $oauthUser);
@@ -102,7 +100,7 @@ class OAuthConnectionController extends Controller
             // app requested, so the Messages inbox only polls/sends through
             // accounts that can reach the DM API (others are silently excluded
             // rather than 403ing at poll time).
-            $granted = array_values((array) $oauthUser->approvedScopes);
+            $granted = $this->grantedScopes($oauthUser);
             $required = $this->directMessageScopeDeltas($resolved);
             $dmGranted = $required !== [] && array_intersect($required, $granted) !== [];
 
@@ -116,7 +114,7 @@ class OAuthConnectionController extends Controller
             // Management read scope, so the engagement inbox only polls accounts
             // that can read replies (others 403). `approvedScopes` comes from the
             // token response's `scope` field.
-            $linkedInGrantedScopes = array_values((array) $oauthUser->approvedScopes);
+            $linkedInGrantedScopes = $this->grantedScopes($oauthUser);
             $data = $data->withCapabilities([
                 'linkedin_engagement' => in_array('r_member_social_feed', $linkedInGrantedScopes, true),
             ]);
@@ -141,7 +139,7 @@ class OAuthConnectionController extends Controller
         }
 
         if ($resolved === Platform::LinkedIn && $this->settings->linkedinCommunityManagementEnabled()) {
-            return $this->renderLinkedInPagePicker($request, $data, $linkedInGrantedScopes);
+            return $this->redirectToLinkedInPagePicker($request, $data, $linkedInGrantedScopes);
         }
 
         $this->connections->store($data, $request->user());
@@ -153,11 +151,11 @@ class OAuthConnectionController extends Controller
     /**
      * When the operator has opted into Community Management, offer the member's
      * administered Pages alongside their personal profile. A failed discovery
-     * still renders the picker so the member can connect the profile.
+     * still shows the picker so the member can connect the profile.
      *
      * @param  list<string>  $grantedScopes
      */
-    private function renderLinkedInPagePicker(Request $request, ConnectedAccountData $data, array $grantedScopes): InertiaResponse
+    private function redirectToLinkedInPagePicker(Request $request, ConnectedAccountData $data, array $grantedScopes): RedirectResponse
     {
         $discovery = $this->linkedInOrganizations->discover((string) $data->accessToken);
         $organizations = $discovery->organizations;
@@ -195,12 +193,23 @@ class OAuthConnectionController extends Controller
             'organizationDiscoveryStatus' => $discovery->status->value,
         ]);
 
-        return Inertia::render('accounts/connect-linkedin', [
-            'person' => $person,
-            'organizations' => array_values($stashedOrganizations),
-            'organizationDiscoveryStatus' => $discovery->status->value,
-            'organizationDiscoveryMessage' => __($discovery->status->userMessage()),
-        ]);
+        // The picker needs a URL of its own: its deferred props re-request the
+        // current page, and the callback's one-time state only works once.
+        return redirect()->route('accounts.linkedin.pages');
+    }
+
+    /**
+     * LinkedIn has returned the granted scopes separated by commas as well as by
+     * spaces, and Socialite only splits on one of them.
+     *
+     * @return list<string>
+     */
+    private function grantedScopes(SocialiteUser $oauthUser): array
+    {
+        return array_values(array_filter(
+            (array) preg_split('/[\s,]+/', implode(' ', (array) $oauthUser->approvedScopes)),
+            fn (mixed $scope): bool => is_string($scope) && $scope !== '',
+        ));
     }
 
     private function failed(string $message): RedirectResponse

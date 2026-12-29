@@ -11,7 +11,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-import { roleIcon } from './member-role-helpers';
+import { roleIcon, roleLabel } from './member-role-helpers';
 import type { Invitation } from './member-types';
 
 export default function PendingInvitationsTable({
@@ -63,7 +63,7 @@ export default function PendingInvitationsTable({
                                         <span className="flex items-center gap-1">
                                             {roleIcon(invitation.role)}
                                             <span className="capitalize">
-                                                {invitation.role}
+                                                {roleLabel(invitation.role)}
                                             </span>
                                         </span>
                                     </Badge>

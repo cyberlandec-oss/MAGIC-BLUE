@@ -37,7 +37,7 @@ test('linkedin callback renders the page picker when organizations are administe
         ]),
     ]);
 
-    test()->get('/accounts/callback/linkedin?code=abc&state=xyz')
+    test()->followingRedirects()->get('/accounts/callback/linkedin?code=abc&state=xyz')
         ->assertInertia(fn ($page) => $page
             ->component('accounts/connect-linkedin')
             ->where('person.remoteAccountId', 'PERSON1')
@@ -46,6 +46,42 @@ test('linkedin callback renders the page picker when organizations are administe
             ->where('organizationDiscoveryStatus', 'succeeded'));
 
     expect(ConnectedAccount::count())->toBe(0); // nothing persisted until the user picks
+});
+
+test('linkedin scopes granted as one comma-separated string are recognised', function () {
+    ownerActingIn();
+    fakeOAuthUser('linkedin-openid', [
+        'id' => 'PERSON1',
+        'name' => 'Jane',
+        'nickname' => 'jane',
+        'approvedScopes' => ['openid,profile,w_member_social,r_member_social_feed'],
+    ]);
+
+    test()->get('/accounts/callback/linkedin?code=abc&state=xyz')->assertRedirect(route('accounts.index'));
+
+    expect(ConnectedAccount::sole()->capabilities['linkedin_engagement'])->toBeTrue();
+});
+
+test('the linkedin page picker survives being requested again', function () {
+    ownerActingIn();
+
+    $this->withSession(['accounts.linkedin.connect' => [
+        'person' => ['remoteAccountId' => 'p1', 'handle' => 'Ada', 'displayName' => 'Ada', 'avatarUrl' => null],
+        'organizations' => [],
+        'organizationDiscoveryStatus' => 'succeeded',
+    ]]);
+
+    // The sidebar's deferred props re-request whatever page is open.
+    foreach (range(1, 2) as $ignored) {
+        $this->get(route('accounts.linkedin.pages'))
+            ->assertInertia(fn ($page) => $page->component('accounts/connect-linkedin'));
+    }
+});
+
+test('the linkedin page picker without a pending connection returns to accounts', function () {
+    ownerActingIn();
+
+    $this->get(route('accounts.linkedin.pages'))->assertRedirect(route('accounts.index'));
 });
 
 test('linkedin callback keeps the personal profile available when discovery succeeds with no pages', function () {
@@ -59,7 +95,7 @@ test('linkedin callback keeps the personal profile available when discovery succ
     ]);
     Http::fake(['https://api.linkedin.com/rest/organizationAcls*' => Http::response(['elements' => []])]);
 
-    test()->get('/accounts/callback/linkedin?code=abc&state=xyz')
+    test()->followingRedirects()->get('/accounts/callback/linkedin?code=abc&state=xyz')
         ->assertInertia(fn ($page) => $page
             ->component('accounts/connect-linkedin', false)
             ->where('person.remoteAccountId', 'PERSON1')
@@ -81,7 +117,7 @@ test('linkedin callback keeps the personal profile available and reports failed 
     ]);
     Http::fake(['https://api.linkedin.com/rest/organizationAcls*' => Http::response(['message' => 'sensitive provider detail'], 403)]);
 
-    test()->get('/accounts/callback/linkedin?code=abc&state=xyz')
+    test()->followingRedirects()->get('/accounts/callback/linkedin?code=abc&state=xyz')
         ->assertInertia(fn ($page) => $page
             ->component('accounts/connect-linkedin', false)
             ->where('person.remoteAccountId', 'PERSON1')

@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { installDiagnostics } from '@/lib/diagnostics-collector';
+import { installRateLimitToast } from '@/lib/rate-limit-toast';
 import { initSentry } from '@/lib/sentry';
 
 // Initialize error/performance monitoring before the app renders so early
@@ -14,6 +15,7 @@ initSentry();
 // Start capturing console/network/navigation breadcrumbs as early as possible
 // so the feedback widget can attach the events leading up to a report.
 installDiagnostics();
+installRateLimitToast();
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import InstanceSettingsLayout from '@/layouts/settings/instance-layout';

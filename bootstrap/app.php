@@ -12,6 +12,7 @@ use App\Http\Middleware\EnsureMetricsEnabled;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottleRequestsPerRoute;
 use App\Http\Middleware\WorkspaceMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->alias([
+            'throttle' => ThrottleRequestsPerRoute::class,
             'engagement.enabled' => EnsureEngagementEnabled::class,
             'messages.enabled' => EnsureMessagesEnabled::class,
             'metrics.enabled' => EnsureMetricsEnabled::class,

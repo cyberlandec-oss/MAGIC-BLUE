@@ -21,8 +21,8 @@ type FilterId = 'all' | 'scheduled' | 'published' | 'draft';
 
 const FILTERS: { id: FilterId; label: string }[] = [
     { id: 'all', label: 'All' },
-    { id: 'scheduled', label: 'Scheduled' },
-    { id: 'published', label: 'Published' },
+    { id: 'scheduled', label: 'Scheduled posts' },
+    { id: 'published', label: 'Published posts' },
     { id: 'draft', label: 'Drafts' },
 ];
 

@@ -65,6 +65,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     // Same registration-order requirement as the Meta routes above: this must
     // come before the generic `{platform}` wildcard route.
+    Route::get('accounts/connect/linkedin/pages', [LinkedInPageConnectionController::class, 'show'])
+        ->name('accounts.linkedin.pages');
     Route::post('accounts/connect/linkedin/pages', [LinkedInPageConnectionController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('accounts.linkedin.store');

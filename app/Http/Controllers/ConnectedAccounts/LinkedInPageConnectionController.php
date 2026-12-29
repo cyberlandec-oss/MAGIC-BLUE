@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\ConnectedAccounts;
 
 use App\Dto\ConnectedAccount\ConnectedAccountData;
+use App\Enums\LinkedInOrganizationDiscoveryStatus;
 use App\Enums\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\ConnectedAccount;
@@ -14,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Persists the LinkedIn accounts (personal profile + administered Pages) the
@@ -26,6 +29,26 @@ class LinkedInPageConnectionController extends Controller
     private const string SESSION_KEY = 'accounts.linkedin.connect';
 
     public function __construct(private readonly AccountConnectionService $connections) {}
+
+    public function show(Request $request): RedirectResponse|Response
+    {
+        $request->user()->can('create', ConnectedAccount::class) ?: abort(403);
+
+        $stash = $request->session()->get(self::SESSION_KEY);
+
+        if (! is_array($stash)) {
+            return redirect()->route('accounts.index')->with('error', __('Your LinkedIn connection expired. Please try again.'));
+        }
+
+        $status = LinkedInOrganizationDiscoveryStatus::from((string) $stash['organizationDiscoveryStatus']);
+
+        return Inertia::render('accounts/connect-linkedin', [
+            'person' => $stash['person'],
+            'organizations' => array_values($stash['organizations']),
+            'organizationDiscoveryStatus' => $status->value,
+            'organizationDiscoveryMessage' => __($status->userMessage()),
+        ]);
+    }
 
     public function store(Request $request): RedirectResponse
     {
@@ -100,7 +123,7 @@ class LinkedInPageConnectionController extends Controller
 
         return redirect()->route('accounts.index')->with(
             'success',
-            $created === 1 ? '1 account connected.' : "{$created} accounts connected.",
+            trans_choice('{1} :count account connected.|[2,*] :count accounts connected.', $created),
         );
     }
 }

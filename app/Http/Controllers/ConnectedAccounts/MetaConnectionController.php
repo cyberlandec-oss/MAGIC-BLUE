@@ -97,7 +97,7 @@ class MetaConnectionController extends Controller
             if (! $this->hasValidOAuthState($request)) {
                 Log::warning('Meta OAuth callback rejected because state did not match.');
 
-                return $this->failed('This Facebook login attempt could not be verified. Please try connecting again.');
+                return $this->failed(__('This Facebook login attempt could not be verified. Please try connecting again.'));
             }
 
             Log::warning('Meta OAuth provider returned an error.', [
@@ -105,7 +105,7 @@ class MetaConnectionController extends Controller
                 'error_description' => $request->query('error_description'),
             ]);
 
-            return $this->failed('You declined to connect your Facebook account.');
+            return $this->failed(__('You declined to connect your Facebook account.'));
         }
 
         // Duplicate provider/browser callbacks after a successful exchange may
@@ -117,11 +117,11 @@ class MetaConnectionController extends Controller
         if (! $this->hasValidOAuthState($request)) {
             Log::warning('Meta OAuth callback rejected because state did not match.');
 
-            return $this->failed('This Facebook login attempt could not be verified. Please try connecting again.');
+            return $this->failed(__('This Facebook login attempt could not be verified. Please try connecting again.'));
         }
 
         if (! $request->filled('code')) {
-            return $this->failed("We couldn't connect your Facebook account. Please try again.");
+            return $this->failed(__('We couldn\'t connect your Facebook account. Please try again.'));
         }
 
         $code = (string) $request->query('code');
@@ -154,11 +154,11 @@ class MetaConnectionController extends Controller
 
             if ($this->isAuthorizationCodeUsed($exception)) {
                 return $this->failed(
-                    'Facebook already used this login attempt. Click Connect Facebook again to start a fresh connection.',
+                    __('Facebook already used this login attempt. Click Connect Facebook again to start a fresh connection.'),
                 );
             }
 
-            return $this->failed("We couldn't connect your Facebook account. Please try again.");
+            return $this->failed(__('We couldn\'t connect your Facebook account. Please try again.'));
         } finally {
             $lock->release();
         }
@@ -251,7 +251,7 @@ class MetaConnectionController extends Controller
 
         return redirect()->route('accounts.index')->with(
             'success',
-            $created === 1 ? '1 account connected.' : "{$created} accounts connected.",
+            trans_choice('{1} :count account connected.|[2,*] :count accounts connected.', $created),
         );
     }
 

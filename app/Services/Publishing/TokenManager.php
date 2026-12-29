@@ -319,8 +319,10 @@ class TokenManager
         // Bound the request so a hung PDS cannot outlast the refresh lock's lease
         // (which would let a second worker refresh concurrently and race the
         // single-use refreshJwt); mirrors the timeouts used across the connectors.
+        // send() rather than post(): post() adds an empty JSON body, which the PDS
+        // rejects on this endpoint.
         $response = $this->http->timeout(10)->connectTimeout(5)->withToken($refreshJwt)->acceptJson()
-            ->post($pds.'/xrpc/com.atproto.server.refreshSession');
+            ->send('POST', $pds.'/xrpc/com.atproto.server.refreshSession');
 
         $this->meter(UsageCategory::ExternalApi, UsageOperation::TOKEN_REFRESH, $account, $response);
 

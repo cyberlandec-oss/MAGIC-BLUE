@@ -19,7 +19,7 @@ export function relativeTime(iso: string | null): string {
     }
     const seconds = dayjs().diff(then, 'second');
     if (seconds < 60) {
-        return 'now';
+        return 'just now';
     }
     const minutes = Math.floor(seconds / 60);
     if (minutes < 60) {

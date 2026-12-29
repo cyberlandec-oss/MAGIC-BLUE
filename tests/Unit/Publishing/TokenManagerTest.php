@@ -188,7 +188,8 @@ it('refreshes a bluesky app-password session under the lock and returns the rota
         ->and($account->fresh()->status)->toBe(ConnectedAccountStatus::Active);
 
     Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer stale-refresh')
-        && str_ends_with($request->url(), '/xrpc/com.atproto.server.refreshSession'));
+        && str_ends_with($request->url(), '/xrpc/com.atproto.server.refreshSession')
+        && $request->body() === '');
 });
 
 it('retries the bluesky refresh once to complete the dpop nonce handshake', function () {
