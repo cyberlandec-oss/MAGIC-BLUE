@@ -86,3 +86,23 @@ Ensaya la restauración en un servidor de pruebas antes de tener clientes.
 - [ ] Si cobras con Stripe: `SELF_HOSTED=false`, webhook en
       `https://TU-DOMINIO/stripe/webhook`, y alta, cobro y cancelación probados.
 - [ ] Términos, privacidad y datos de la empresa revisados por un abogado.
+
+## 7. Aplicaciones en las redes sociales
+
+Cada red exige registrar tu aplicación con tu empresa. Indica siempre
+`https://TU-DOMINIO/privacidad`, `/terminos` y `/eliminar-datos`, y guarda las claves
+solo en el `.env` del servidor. Los nombres de las variables están en `.env.example.prod`.
+
+| Red | Dirección de retorno | Qué pide la red |
+| --- | --- | --- |
+| Facebook e Instagram | `/accounts/callback/meta` | Verificación de empresa y revisión de permisos |
+| Threads | `/accounts/callback/threads` | Una segunda aplicación de Meta |
+| LinkedIn | `/accounts/callback/linkedin` | Página de empresa; las páginas requieren Community Management API |
+| X | `/accounts/callback/x` | Plan de pago de la API según el uso |
+| Bluesky y Discord | — | Nada: funcionan sin trámites |
+
+Empieza por Bluesky y Discord para los primeros clientes piloto. Desactiva las redes
+sin aprobar en *Ajustes de la instancia → Plataformas*.
+
+Antes de abrir, completa las variables `LEGAL_*`. Las páginas legales muestran
+«Borrador» hasta que confirmes la revisión con `LEGAL_TEXTS_REVIEWED=true`.
