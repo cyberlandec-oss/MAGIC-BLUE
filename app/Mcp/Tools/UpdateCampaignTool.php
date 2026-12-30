@@ -63,6 +63,7 @@ class UpdateCampaignTool extends WorkspaceTool
             'utm_content' => $schema->string(),
             'starts_on' => $schema->string()->description('YYYY-MM-DD.'),
             'ends_on' => $schema->string()->description('YYYY-MM-DD, not before starts_on.'),
+            'track_clicks' => $schema->boolean()->description('Count clicks by publishing the links of its posts as short links. Default true.'),
             'status' => $schema->string()->enum(array_column(SalesCampaignStatus::cases(), 'value')),
         ];
     }

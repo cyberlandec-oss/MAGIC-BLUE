@@ -37,6 +37,7 @@ use Override;
  * @property CarbonImmutable|null $liked_at
  * @property string|null $like_remote_id
  * @property bool $is_ours
+ * @property bool $is_automatic
  * @property SendStatus|null $send_status
  * @property CarbonImmutable $fetched_at
  */
@@ -59,6 +60,7 @@ use Override;
     'liked_at',
     'like_remote_id',
     'is_ours',
+    'is_automatic',
     'send_status',
     'fetched_at',
 ])]
@@ -87,6 +89,7 @@ class PostTargetReply extends Model
             'platform' => Platform::class,
             'status' => ReplyStatus::class,
             'is_ours' => 'boolean',
+            'is_automatic' => 'boolean',
             'send_status' => SendStatus::class,
             'liked_at' => 'immutable_datetime',
             'remote_created_at' => 'immutable_datetime',

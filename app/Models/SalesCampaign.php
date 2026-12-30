@@ -26,11 +26,15 @@ use Override;
     'starts_on',
     'ends_on',
     'status',
+    'track_clicks',
 ])]
 class SalesCampaign extends Model
 {
     /** @use HasFactory<SalesCampaignFactory> */
     use HasFactory, HasUuids, HasWorkspaceScope;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['track_clicks' => true];
 
     #[Override]
     protected function casts(): array
@@ -39,6 +43,7 @@ class SalesCampaign extends Model
             'status' => SalesCampaignStatus::class,
             'starts_on' => 'date',
             'ends_on' => 'date',
+            'track_clicks' => 'boolean',
         ];
     }
 
@@ -48,6 +53,18 @@ class SalesCampaign extends Model
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
+    }
+
+    /** @return HasMany<Post, $this> */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    /** @return HasMany<TrackedLink, $this> */
+    public function links(): HasMany
+    {
+        return $this->hasMany(TrackedLink::class);
     }
 
     /**

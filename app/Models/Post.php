@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
 
@@ -24,6 +25,7 @@ use Override;
  * @property string $id
  * @property string $workspace_id
  * @property string|null $account_set_id
+ * @property string|null $sales_campaign_id
  * @property string $author_id
  * @property string $base_text
  * @property list<string> $segments
@@ -45,6 +47,7 @@ use Override;
     'status',
     'origin',
     'sync_pipeline_id',
+    'sales_campaign_id',
     'source_post_id',
     'skip_sync',
     'external_media',
@@ -139,6 +142,24 @@ class Post extends Model
     public function approval(): HasOne
     {
         return $this->hasOne(PostApproval::class)->whereNull('cancelled_at');
+    }
+
+    /** @return BelongsTo<SalesCampaign, $this> */
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(SalesCampaign::class, 'sales_campaign_id');
+    }
+
+    /**
+     * Move the post to a campaign, with the links it already published. Leaves
+     * updated_at alone: an open editor uses it to detect edits to the content.
+     */
+    public function assignCampaign(?string $campaignId): void
+    {
+        DB::transaction(function () use ($campaignId): void {
+            self::withoutTimestamps(fn () => $this->update(['sales_campaign_id' => $campaignId]));
+            TrackedLink::withoutGlobalScopes()->where('post_id', $this->id)->update(['sales_campaign_id' => $campaignId]);
+        });
     }
 
     /**

@@ -35,6 +35,7 @@ final class PostView
             'mentions' => $post->mentions ?? [],
             'status' => $post->status->value,
             'approval_status' => app(PostApprovalService::class)->status($post)?->value,
+            'campaign' => $post->campaign === null ? null : ['id' => $post->campaign->id, 'name' => $post->campaign->name],
             'scheduled_at' => $post->scheduled_at?->toIso8601String(),
             'auto_repost' => $post->auto_repost,
             'skip_sync' => $post->skip_sync,

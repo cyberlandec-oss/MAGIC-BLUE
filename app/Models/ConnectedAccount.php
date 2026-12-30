@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Concerns\HasWorkspaceScope;
+use App\Enums\AutoReplyChannel;
 use App\Enums\ConnectedAccountStatus;
 use App\Enums\InstagramAccountType;
 use App\Enums\MetricsStatus;
@@ -40,6 +41,8 @@ use Override;
  * @property string|null $refresh_failure_reason
  * @property CarbonImmutable|null $metrics_captured_at
  * @property MetricsStatus|null $metrics_status
+ * @property CarbonImmutable|null $auto_reply_comments_since
+ * @property CarbonImmutable|null $auto_reply_messages_since
  * @property CarbonImmutable|null $engagement_rate_limited_until
  * @property CarbonImmutable|null $messaging_rate_limited_until
  */
@@ -89,6 +92,8 @@ class ConnectedAccount extends Model
             'disabled_at' => 'immutable_datetime',
             'capabilities' => 'array',
             'token_expires_at' => 'immutable_datetime',
+            'auto_reply_comments_since' => 'immutable_datetime',
+            'auto_reply_messages_since' => 'immutable_datetime',
             'last_refreshed_at' => 'immutable_datetime',
             'refresh_failed_at' => 'immutable_datetime',
             'metrics_captured_at' => 'immutable_datetime',
@@ -203,6 +208,41 @@ class ConnectedAccount extends Model
     {
         return $this->platform->supportsDirectMessages()
             && (bool) ($this->capabilities['dm_enabled'] ?? false);
+    }
+
+    /**
+     * Whether comments or messages here can be answered automatically: the
+     * network allows it and the account has the permission.
+     */
+    public function supportsAutoReply(AutoReplyChannel $channel): bool
+    {
+        return $channel === AutoReplyChannel::Comment
+            ? in_array($this->platform, [Platform::Facebook, Platform::Instagram, Platform::LinkedIn], true) && $this->canFetchEngagement()
+            : in_array($this->platform, [Platform::Facebook, Platform::Instagram], true) && $this->canReceiveDirectMessages();
+    }
+
+    /**
+     * Since when it answers by itself, or null when it does not.
+     */
+    public function autoReplySince(AutoReplyChannel $channel): ?CarbonImmutable
+    {
+        return $this->supportsAutoReply($channel) ? $this->getAttribute($channel->sinceColumn()) : null;
+    }
+
+    /**
+     * @return HasOne<AutoReplySetting, $this>
+     */
+    public function autoReplySetting(): HasOne
+    {
+        return $this->hasOne(AutoReplySetting::class, 'workspace_id', 'workspace_id');
+    }
+
+    /**
+     * Whether it is worth checking this account more often.
+     */
+    public function answersByItself(AutoReplyChannel $channel): bool
+    {
+        return $this->autoReplySince($channel) !== null && $this->autoReplySetting?->enabled_at !== null;
     }
 
     /**

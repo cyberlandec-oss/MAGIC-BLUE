@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('sales', [SalesController::class, 'index'])->name('sales.index');
     Route::post('sales/campaigns', [SalesController::class, 'storeCampaign'])->name('sales.campaigns.store');
+    Route::get('sales/campaigns/{campaign}', [SalesController::class, 'showCampaign'])->whereUuid('campaign')->name('sales.campaigns.show');
     Route::put('sales/campaigns/{campaign}', [SalesController::class, 'updateCampaign'])->name('sales.campaigns.update');
     Route::delete('sales/campaigns/{campaign}', [SalesController::class, 'destroyCampaign'])->name('sales.campaigns.destroy');
     Route::post('sales/leads', [SalesController::class, 'storeLead'])->name('sales.leads.store');

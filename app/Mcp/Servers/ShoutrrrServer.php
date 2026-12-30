@@ -15,6 +15,7 @@ use App\Mcp\Tools\DeletePostTool;
 use App\Mcp\Tools\DeleteShareTool;
 use App\Mcp\Tools\GetAnalyticsTool;
 use App\Mcp\Tools\GetCalendarTool;
+use App\Mcp\Tools\GetCampaignResultsTool;
 use App\Mcp\Tools\GetConversationTool;
 use App\Mcp\Tools\GetPostingScheduleTool;
 use App\Mcp\Tools\GetPostTool;
@@ -33,6 +34,7 @@ use App\Mcp\Tools\RemovePostMediaTool;
 use App\Mcp\Tools\RequestClientApprovalTool;
 use App\Mcp\Tools\RetryPostTargetTool;
 use App\Mcp\Tools\SchedulePostTool;
+use App\Mcp\Tools\SetPostCampaignTool;
 use App\Mcp\Tools\UpdateAccountSetTool;
 use App\Mcp\Tools\UpdateCampaignTool;
 use App\Mcp\Tools\UpdateLeadTool;
@@ -82,6 +84,7 @@ class ShoutrrrServer extends Server
         ListConversationsTool::class,
         GetConversationTool::class,
         ListCampaignsTool::class,
+        GetCampaignResultsTool::class,
         ListLeadsTool::class,
         CreatePostTool::class,
         UpdatePostTool::class,
@@ -100,6 +103,7 @@ class ShoutrrrServer extends Server
         DeletePostTool::class,
         CreateCampaignTool::class,
         UpdateCampaignTool::class,
+        SetPostCampaignTool::class,
         CreateLeadTool::class,
         UpdateLeadTool::class,
         RequestClientApprovalTool::class,

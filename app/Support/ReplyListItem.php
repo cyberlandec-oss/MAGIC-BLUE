@@ -31,6 +31,7 @@ final class ReplyListItem
             // Larastan reads the belongsTo as non-null and flags it redundant.
             'can_like' => ($target->platform ?? $reply->platform)->supportsReplyLikes(),
             'is_ours' => $reply->is_ours,
+            'is_automatic' => (bool) $reply->is_automatic,
             'send_status' => $reply->send_status?->value,
             'status' => $reply->status->value,
             'post_target_id' => $reply->post_target_id,

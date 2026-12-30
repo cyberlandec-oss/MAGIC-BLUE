@@ -43,6 +43,7 @@ import {
     CrownIcon,
     Delete02Icon,
     ExternalLinkIcon,
+    Flag01Icon,
     EyeIcon,
     EyeOffIcon,
     File02Icon,
@@ -168,6 +169,7 @@ export const CreditCard = icon(CreditCardIcon);
 export const Crop = icon(CropIcon);
 export const Crown = icon(CrownIcon);
 export const ExternalLink = icon(ExternalLinkIcon);
+export const Flag = icon(Flag01Icon);
 export const Eye = icon(EyeIcon);
 export const EyeOff = icon(EyeOffIcon);
 export const FileText = icon(File02Icon);

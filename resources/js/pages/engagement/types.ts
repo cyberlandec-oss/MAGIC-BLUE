@@ -14,6 +14,8 @@ export type ReplyItem = {
     is_liked: boolean;
     can_like: boolean;
     is_ours: boolean;
+    /** Sent by the automatic replies. */
+    is_automatic?: boolean;
     send_status: 'sending' | 'sent' | 'failed' | null;
     status: 'pending' | 'responded' | 'archived';
     post_target_id: string;

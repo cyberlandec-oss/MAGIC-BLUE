@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\LeadStatus;
+use App\Enums\PostStatus;
 use App\Enums\SalesCampaignStatus;
 use App\Http\Requests\Commercial\StoreCrmLeadRequest;
 use App\Http\Requests\Commercial\StoreSalesCampaignRequest;
@@ -12,7 +13,11 @@ use App\Http\Requests\Commercial\UpdateCrmLeadRequest;
 use App\Http\Requests\Commercial\UpdateSalesCampaignRequest;
 use App\Models\CrmLead;
 use App\Models\SalesCampaign;
+use App\Models\TrackedLink;
+use App\Services\Links\CampaignReport;
+use App\Services\Links\TrackedLinks;
 use App\Support\SalesView;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,7 +25,7 @@ use Inertia\Response;
 
 class SalesController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, TrackedLinks $links): Response
     {
         $user = $request->user();
         $workspaceId = $user->current_workspace_id;
@@ -46,13 +51,26 @@ class SalesController extends Controller
             $leadSummary[$status] = (int) $recordCount;
         }
 
+        $clicks = TrackedLink::query()
+            ->where('workspace_id', $workspaceId)
+            ->whereNotNull('sales_campaign_id')
+            ->selectRaw('sales_campaign_id, SUM(clicks) AS click_count')
+            ->groupBy('sales_campaign_id')
+            ->pluck('click_count', 'sales_campaign_id');
+
         return Inertia::render('sales/index', [
             'campaigns' => SalesCampaign::query()
                 ->where('workspace_id', $workspaceId)
-                ->withCount('leads')
+                ->withCount(['leads', 'posts' => fn (Builder $query) => $query->where('status', '!=', PostStatus::Deleted)])
                 ->latest()
                 ->get()
-                ->map(SalesView::campaign(...))->all(),
+                ->map(fn (SalesCampaign $campaign): array => [
+                    ...SalesView::campaign($campaign),
+                    'posts_count' => $campaign->posts_count,
+                    // Null when it has no counted links yet.
+                    'clicks' => $clicks->has($campaign->id) ? (int) $clicks->get($campaign->id) : null,
+                ])->all(),
+            'countsClicks' => $links->canShorten(),
             'leads' => CrmLead::query()
                 ->where('workspace_id', $workspaceId)
                 ->with('campaign:id,name')
@@ -75,6 +93,20 @@ class SalesController extends Controller
         SalesCampaign::query()->create($data);
 
         return to_route('sales.index')->with('success', __('Campaign created.'));
+    }
+
+    public function showCampaign(Request $request, CampaignReport $report, TrackedLinks $links, string $campaign): Response
+    {
+        abort_unless($request->user()->can('viewAny', SalesCampaign::class), 403);
+
+        $campaignModel = SalesCampaign::query()
+            ->where('workspace_id', $request->user()->current_workspace_id)
+            ->findOrFail($campaign);
+
+        return Inertia::render('sales/show', [
+            'report' => $report->build($campaignModel),
+            'countsClicks' => $links->canShorten(),
+        ]);
     }
 
     public function updateLead(UpdateCrmLeadRequest $request, string $lead): RedirectResponse

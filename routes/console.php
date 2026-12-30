@@ -32,11 +32,11 @@ if (config('metrics.enabled')) {
 }
 
 if (config('engagement.enabled')) {
-    Schedule::command(DispatchDueReplyFetches::class)->everyFifteenMinutes()->withoutOverlapping();
+    Schedule::command(DispatchDueReplyFetches::class)->everyFiveMinutes()->withoutOverlapping();
 }
 
 if (config('messages.enabled')) {
-    Schedule::command(DispatchDueMessageFetches::class)->everyFifteenMinutes()->withoutOverlapping();
+    Schedule::command(DispatchDueMessageFetches::class)->everyFiveMinutes()->withoutOverlapping();
 }
 
 if (config('repost.enabled')) {

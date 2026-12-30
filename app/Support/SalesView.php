@@ -25,6 +25,7 @@ final class SalesView
             'starts_on' => $campaign->starts_on?->toDateString(),
             'ends_on' => $campaign->ends_on?->toDateString(),
             'status' => $campaign->status->value,
+            'track_clicks' => $campaign->track_clicks,
             'leads_count' => $campaign->leads_count,
         ];
     }

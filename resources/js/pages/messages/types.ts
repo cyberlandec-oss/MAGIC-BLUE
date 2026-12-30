@@ -31,6 +31,8 @@ export type MessageItem = {
     attachments: MessageAttachment[];
     remote_created_at: string | null;
     is_ours: boolean;
+    /** Sent by the automatic replies. */
+    is_automatic?: boolean;
     send_status: 'sending' | 'sent' | 'failed' | null;
 };
 

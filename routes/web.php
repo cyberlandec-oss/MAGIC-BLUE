@@ -5,6 +5,7 @@ use App\Http\Controllers\CommandSearchController;
 use App\Http\Controllers\ContentAssistantUsageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Gifs\GifBrowserController;
+use App\Http\Controllers\LinkRedirectController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicShareController;
 use App\Http\Controllers\WorkspaceMentionController;
@@ -25,6 +26,12 @@ Route::get('/share/{token}', [PublicShareController::class, 'show'])
     ->middleware([NoIndex::class, 'throttle:30,1'])
     ->name('share.show')
     ->where('token', '[A-Za-z0-9\-]+');
+
+// No session or cookies: visitors of a short link only pass through.
+Route::get('/l/{code}', LinkRedirectController::class)
+    ->withoutMiddleware('web')
+    ->name('links.redirect')
+    ->where('code', '[A-Za-z0-9]+');
 
 Route::middleware(NoIndex::class)->group(function (): void {
     Route::get('/approve/{token}', [ClientApprovalController::class, 'show'])
@@ -86,4 +93,5 @@ require __DIR__.'/engagement.php';
 require __DIR__.'/messaging.php';
 require __DIR__.'/feedback.php';
 require __DIR__.'/commercial.php';
+require __DIR__.'/auto-replies.php';
 require __DIR__.'/ads.php';

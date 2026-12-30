@@ -47,6 +47,7 @@ class PostDuplicator
                     'mentions' => $source->mentions,
                     'status' => PostStatus::Draft->value,
                     'auto_repost' => $source->auto_repost,
+                    'sales_campaign_id' => $source->sales_campaign_id,
                 ]);
 
                 $mediaIdMap = $this->createMediaRows($draft, $mediaPlan);
