@@ -27,7 +27,7 @@ class CalendarController extends Controller
         $end = $start->addDays(41)->endOfDay();
 
         $posts = Post::query()
-            ->with(['author:id,name', 'targets', 'media'])
+            ->with(['author:id,name', 'targets', 'media', 'approval'])
             ->whereIn('status', [
                 PostStatus::Scheduled->value, PostStatus::Published->value,
                 PostStatus::Partial->value, PostStatus::Failed->value,

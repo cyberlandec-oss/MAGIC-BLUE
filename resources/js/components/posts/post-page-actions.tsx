@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import {
     CalendarClock,
     CalendarX,
+    CircleCheck,
     Copy,
     MessageCircle,
     RotateCw,
@@ -28,6 +29,7 @@ import { index as postsRoute } from '@/routes/posts';
 import { retry as retryRoute } from '@/routes/posts/targets';
 import type { PostView } from '@/types/compose';
 
+import { ApprovalDialog } from './approval-dialog';
 import { ShareDialog } from './share-dialog';
 
 type Props = {
@@ -57,6 +59,7 @@ export function PostPageActions({ post }: Props) {
 
     const [rescheduling, setRescheduling] = useState(false);
     const [pickedAt, setPickedAt] = useState<string>(() => defaultPickedAt(tz));
+    const [approvalOpen, setApprovalOpen] = useState(false);
     const [shareOpen, setShareOpen] = useState(false);
     const [duplicating, setDuplicating] = useState(false);
 
@@ -156,7 +159,7 @@ export function PostPageActions({ post }: Props) {
     }
 
     return (
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
             {liveStatus && (
                 <span className="mr-1 hidden text-[12px] text-muted-foreground tabular-nums sm:inline">
                     {liveStatus}
@@ -239,6 +242,22 @@ export function PostPageActions({ post }: Props) {
                             </span>
                         </Button>
                     )}
+                    {/* Drafts have it in the composer, next to Publish. */}
+                    {['scheduled', 'missed', 'failed'].includes(
+                        post.status,
+                    ) && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            aria-label="Client approval"
+                            onClick={() => setApprovalOpen(true)}
+                        >
+                            <CircleCheck className="size-3.5" aria-hidden />
+                            <span className="hidden sm:inline">
+                                Client approval
+                            </span>
+                        </Button>
+                    )}
                     {post.status !== 'draft' && (
                         <Button
                             size="sm"
@@ -278,6 +297,11 @@ export function PostPageActions({ post }: Props) {
                 </>
             )}
 
+            <ApprovalDialog
+                postId={post.id}
+                open={approvalOpen}
+                onOpenChange={setApprovalOpen}
+            />
             <ShareDialog
                 postId={post.id}
                 open={shareOpen}

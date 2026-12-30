@@ -12,6 +12,7 @@ use App\Jobs\PublishPostTarget;
 use App\Models\PostTarget;
 use App\Models\Workspace;
 use App\Services\Posts\NextSlotResolver;
+use App\Services\Posts\PostApprovalService;
 use App\Services\Posts\PublishPrecheck;
 use App\Services\Publishing\PostStatusRollup;
 use App\Services\Publishing\PublishDispatcher;
@@ -66,7 +67,7 @@ class PostActionsController extends Controller
         return response()->json(['post' => PostView::make($model->fresh(['targets.account', 'media']))]);
     }
 
-    public function publish(string $id, PublishDispatcher $dispatcher, PublishPrecheck $precheck): JsonResponse
+    public function publish(string $id, PublishDispatcher $dispatcher, PublishPrecheck $precheck, PostApprovalService $approvals): JsonResponse
     {
         $model = $this->findPostOrFail($id);
         $this->authorize('update', $model);
@@ -79,6 +80,8 @@ class PostActionsController extends Controller
             ], 422);
         }
 
+        $approvals->ensureApproved($model);
+
         $model->forceFill(['status' => PostStatus::Publishing->value])->save();
         $dispatcher->dispatchForPost($model);
 
@@ -89,7 +92,7 @@ class PostActionsController extends Controller
         ], 202);
     }
 
-    public function retry(string $id, string $targetId, PostStatusRollup $rollup): JsonResponse
+    public function retry(string $id, string $targetId, PostStatusRollup $rollup, PostApprovalService $approvals): JsonResponse
     {
         $model = $this->findPostOrFail($id);
         $this->authorize('update', $model);
@@ -103,6 +106,8 @@ class PostActionsController extends Controller
         if (! $postTarget->status->isRetryable()) {
             abort(422, 'Only failed or skipped targets can be retried.');
         }
+
+        $approvals->ensureApproved($model);
 
         $postTarget->forceFill([
             'status' => PostTargetStatus::Pending->value,

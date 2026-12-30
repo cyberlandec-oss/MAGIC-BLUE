@@ -8,6 +8,7 @@ use App\Enums\PostStatus;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
 use App\Services\Billing\WorkspaceSubscriptionGate;
+use App\Services\Posts\PostApprovalService;
 use App\Services\Publishing\PublishDispatcher;
 use App\Support\PostView;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -19,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Publish a post to its connected accounts immediately. Irreversible and outward-facing. Requires confirm=true. Publishing is asynchronous — poll get_post for per-target results.')]
 class PublishPostTool extends WorkspaceTool
 {
-    public function handle(Request $request, PublishDispatcher $dispatcher, WorkspaceSubscriptionGate $subscriptions): Response
+    public function handle(Request $request, PublishDispatcher $dispatcher, WorkspaceSubscriptionGate $subscriptions, PostApprovalService $approvals): Response
     {
         if ($this->bindWorkspace($request) === null) {
             return Response::error('This connection is not bound to a workspace. Reconnect and select a workspace.');
@@ -45,6 +46,10 @@ class PublishPostTool extends WorkspaceTool
 
         if (! $subscriptions->canPublish($post->workspace()->firstOrFail())) {
             return Response::error('This workspace requires an active subscription before publishing.');
+        }
+
+        if ($approvals->blocks($post)) {
+            return Response::error(PostApprovalService::blockedMessage());
         }
 
         $post->forceFill(['status' => PostStatus::Publishing->value])->save();

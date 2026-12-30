@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Enums\PostStatus;
 use App\Models\Post;
+use App\Services\Posts\PostApprovalService;
 use App\Services\Publishing\PublishDispatcher;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Date;
@@ -16,7 +17,7 @@ class DispatchDuePosts extends Command
 
     protected $description = 'Claim due scheduled posts and dispatch their per-target publish jobs.';
 
-    public function handle(PublishDispatcher $dispatcher): int
+    public function handle(PublishDispatcher $dispatcher, PostApprovalService $approvals): int
     {
         $now = Date::now();
         $cutoff = $now->copy()->subMinutes((int) config('posts.missed_after_minutes'));
@@ -42,6 +43,24 @@ class DispatchDuePosts extends Command
         }
 
         foreach ($candidateIds as $id) {
+            $due = Post::query()->withoutGlobalScopes()->whereKey($id)->first();
+
+            // Never publish without the client's approval, nor hours later whenever
+            // it arrives: the team picks a new time.
+            if ($due !== null && $approvals->blocks($due)) {
+                $missed = Post::query()
+                    ->withoutGlobalScopes()
+                    ->whereKey($id)
+                    ->where('status', PostStatus::Scheduled->value)
+                    ->update(['status' => PostStatus::Missed->value]);
+
+                if ($missed === 1) {
+                    $approvals->notifyMissing($due);
+                }
+
+                continue;
+            }
+
             // Per-row atomic claim: the conditional update flips exactly the rows still
             // `scheduled`, so it returns 1 only for the run that actually won the claim.
             // We fan out ONLY for those, never picking up another run's already-claimed rows.

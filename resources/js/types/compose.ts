@@ -163,12 +163,21 @@ export type TargetView = {
     placements?: Placement[];
 };
 
+/** Where a post stands with the client who must approve it. */
+export type ApprovalStatus =
+    | 'pending'
+    | 'approved'
+    | 'changes_requested'
+    | 'outdated';
+
 export type PostView = {
     id: string;
     base_text: string;
     segments: string[];
     mentions?: MentionPlaceholder[];
     status: PostStatus;
+    /** Null when the post needs no client approval. */
+    approval_status?: ApprovalStatus | null;
     published_at: string | null;
     updated_at: string;
     scheduled_at: string | null;

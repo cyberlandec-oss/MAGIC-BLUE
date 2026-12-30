@@ -9,6 +9,7 @@ use App\Http\Controllers\Gifs\PostGifController;
 use App\Http\Controllers\Posts\CalendarController;
 use App\Http\Controllers\Posts\ComposerController;
 use App\Http\Controllers\Posts\NextSlotController;
+use App\Http\Controllers\Posts\PostApprovalController;
 use App\Http\Controllers\Posts\PostController;
 use App\Http\Controllers\Posts\PostImageEditController;
 use App\Http\Controllers\Posts\PostingScheduleController;
@@ -100,6 +101,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('posts/{post}/shares', [PostShareController::class, 'index'])->name('posts.shares.index');
     Route::post('posts/{post}/shares', [PostShareController::class, 'store'])->name('posts.shares.store');
     Route::delete('posts/{post}/shares/{share}', [PostShareController::class, 'destroy'])->name('posts.shares.destroy');
+
+    Route::get('posts/{post}/approval', [PostApprovalController::class, 'show'])->name('posts.approval.show');
+    Route::post('posts/{post}/approval', [PostApprovalController::class, 'store'])->name('posts.approval.store');
+    Route::delete('posts/{post}/approval', [PostApprovalController::class, 'destroy'])->name('posts.approval.destroy');
 
     Route::post('account-sets', [AccountSetController::class, 'store'])->name('account-sets.store');
     Route::put('account-sets/{account_set}', [AccountSetController::class, 'update'])->name('account-sets.update');

@@ -35,6 +35,14 @@ class PostPolicy
         return $this->isMember($user) && $this->ownsPost($post);
     }
 
+    /**
+     * Publishing without the client's approval is for owners and admins.
+     */
+    public function waiveApproval(User $user, Post $post): bool
+    {
+        return $user->hasAllPermissions(['workspace.update'], Context::get('workspace_id')) && $this->ownsPost($post);
+    }
+
     private function isMember(User $user): bool
     {
         return $user->hasAllPermissions(['workspace.read'], Context::get('workspace_id'));

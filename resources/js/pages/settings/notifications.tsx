@@ -27,6 +27,12 @@ const EVENTS: { key: string; label: string; description: string }[] = [
         description: 'When a post fails to publish.',
     },
     {
+        key: 'client_approval',
+        label: 'Client approval',
+        description:
+            'When a client approves a post, asks for changes, or its time comes without an answer.',
+    },
+    {
         key: 'workspace_invite',
         label: 'Workspace activity',
         description: 'Invitations and members joining.',
@@ -102,6 +108,7 @@ export default function Notifications() {
                                     in_app: true,
                                     mail:
                                         event.key === 'publish_failed' ||
+                                        event.key === 'client_approval' ||
                                         event.key === 'account_needs_attention',
                                 };
 

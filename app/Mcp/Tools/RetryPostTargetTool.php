@@ -9,6 +9,7 @@ use App\Jobs\PublishPostTarget;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
 use App\Models\PostTarget;
+use App\Services\Posts\PostApprovalService;
 use App\Services\Publishing\PostStatusRollup;
 use App\Support\PostView;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -20,7 +21,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Retry a failed or skipped publish target. Outward-facing (re-attempts a live post). Requires confirm=true.')]
 class RetryPostTargetTool extends WorkspaceTool
 {
-    public function handle(Request $request, PostStatusRollup $rollup): Response
+    public function handle(Request $request, PostStatusRollup $rollup, PostApprovalService $approvals): Response
     {
         if ($this->bindWorkspace($request) === null) {
             return Response::error('This connection is not bound to a workspace. Reconnect and select a workspace.');
@@ -53,6 +54,10 @@ class RetryPostTargetTool extends WorkspaceTool
 
         if ($unconfirmed = $this->requireConfirmation($request, 'This will re-attempt publishing to the connected account.')) {
             return $unconfirmed;
+        }
+
+        if ($approvals->blocks($post)) {
+            return Response::error(PostApprovalService::blockedMessage());
         }
 
         $target->forceFill([
