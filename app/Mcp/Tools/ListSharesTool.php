@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
 use App\Models\PostShare;
@@ -16,6 +17,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('List active (non-revoked, non-expired) share links for a post in the bound workspace.')]
 class ListSharesTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Read;
+
     public function handle(Request $request): Response
     {
         if ($this->bindWorkspace($request) === null) {

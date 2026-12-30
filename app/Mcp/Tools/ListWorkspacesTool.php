@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -15,6 +16,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('List the workspace this connection is bound to plus the users other workspaces. Reconnect to operate on a different workspace.')]
 class ListWorkspacesTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Read;
+
     public function handle(Request $request): Response
     {
         $boundId = $this->bindWorkspace($request);

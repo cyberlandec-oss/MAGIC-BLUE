@@ -2,10 +2,9 @@ import { Head, Link } from '@inertiajs/react';
 
 import AppLogoIcon from '@/components/layout/app-logo-icon';
 import { Button } from '@/components/ui/button';
-import { ArrowUpRight, BookText, Bot, Home } from '@/components/ui/icons';
+import { BookText, Bot, Home } from '@/components/ui/icons';
 import { home } from '@/routes';
-
-const DOCS_URL = 'https://shoutrrr.com/docs/mcp';
+import { index as aiAssistants } from '@/routes/ai-assistants';
 
 export default function McpLanding() {
     return (
@@ -40,7 +39,7 @@ export default function McpLanding() {
                                 POST
                             </code>{' '}
                             requests here and completing a quick OAuth
-                            handshake. The docs walk you through it.
+                            handshake. Your settings show how to connect one.
                         </p>
                     </div>
 
@@ -48,11 +47,10 @@ export default function McpLanding() {
                         <Button
                             nativeButton={false}
                             size="lg"
-                            render={<a href={DOCS_URL} />}
+                            render={<Link href={aiAssistants().url} />}
                         >
                             <BookText />
-                            Read the MCP docs
-                            <ArrowUpRight />
+                            How to connect
                         </Button>
                         <Button
                             nativeButton={false}

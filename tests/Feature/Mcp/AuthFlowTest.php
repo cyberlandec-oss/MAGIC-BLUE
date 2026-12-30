@@ -74,7 +74,9 @@ test('approving consent with a workspace binds it (pending) for the issued grant
     // user's workspaces into the view.
     $this->get("/oauth/authorize?{$query}")
         ->assertOk()
-        ->assertSee($workspace->name);
+        ->assertSee($workspace->name)
+        // Apps installed on the person's computer listen on a random local port.
+        ->assertHeaderContains('Content-Security-Policy', 'http://localhost:* http://127.0.0.1:*');
 
     // POST approve — auth_token comes from the session set during the GET.
     // RetrievesAuthRequestFromSession pulls 'authToken' from the session and

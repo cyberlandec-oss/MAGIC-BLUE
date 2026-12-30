@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
 use App\Support\PostView;
@@ -16,6 +17,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Get one post by id, including per-target publish status and attempts.')]
 class GetPostTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Read;
+
     public function handle(Request $request): Response
     {
         $workspaceId = $this->bindWorkspace($request);

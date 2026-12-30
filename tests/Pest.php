@@ -2,6 +2,7 @@
 
 use App\Dto\Publishing\PublishContext;
 use App\Dto\Publishing\PublishResult;
+use App\Enums\McpAccess;
 use App\Enums\Platform;
 use App\Enums\PostStatus;
 use App\Enums\WorkspaceRole;
@@ -205,6 +206,7 @@ function bindTokenToWorkspace(User $user, Workspace $workspace): void
         'user_id' => $user->id,
         'client_id' => $client->id,
         'workspace_id' => $workspace->id,
+        'access' => McpAccess::Full,
         'access_token_id' => $tokenId,
     ]);
 

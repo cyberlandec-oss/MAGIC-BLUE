@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Commercial;
 
-use App\Enums\LeadStatus;
 use App\Models\CrmLead;
+use App\Support\SalesRules;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreCrmLeadRequest extends FormRequest
 {
@@ -21,16 +20,6 @@ class StoreCrmLeadRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => ['nullable', 'string', 'max:120', 'required_without:email'],
-            'email' => ['nullable', 'email', 'max:255', 'required_without:name'],
-            'sales_campaign_id' => [
-                'nullable',
-                'uuid',
-                Rule::exists('sales_campaigns', 'id')
-                    ->where('workspace_id', $this->user()?->current_workspace_id),
-            ],
-            'status' => ['nullable', Rule::enum(LeadStatus::class)],
-        ];
+        return SalesRules::lead('nullable', $this->user()?->current_workspace_id);
     }
 }
