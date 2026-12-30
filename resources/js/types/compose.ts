@@ -170,6 +170,8 @@ export type ApprovalStatus =
     | 'changes_requested'
     | 'outdated';
 
+export type PostCampaign = { id: string; name: string };
+
 export type PostView = {
     id: string;
     base_text: string;
@@ -178,6 +180,7 @@ export type PostView = {
     status: PostStatus;
     /** Null when the post needs no client approval. */
     approval_status?: ApprovalStatus | null;
+    campaign?: PostCampaign | null;
     published_at: string | null;
     updated_at: string;
     scheduled_at: string | null;

@@ -36,6 +36,14 @@ class PostPolicy
     }
 
     /**
+     * Campaigns only group posts, so a published one can still change.
+     */
+    public function assignCampaign(User $user, Post $post): bool
+    {
+        return $this->update($user, $post);
+    }
+
+    /**
      * Publishing without the client's approval is for owners and admins.
      */
     public function waiveApproval(User $user, Post $post): bool

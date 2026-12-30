@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\PostMedia;
 use App\Models\PostMediaPlacement;
 use App\Models\PostTarget;
+use App\Services\Links\TrackedLinks;
 use App\Services\Publishing\SegmentMediaResolver;
 use Illuminate\Support\Collection;
 
@@ -17,6 +18,7 @@ class PublishPrecheck
     public function __construct(
         private readonly PostSplitter $splitter,
         private readonly SegmentMediaResolver $segmentMediaResolver,
+        private readonly TrackedLinks $links,
     ) {}
 
     /**
@@ -112,8 +114,9 @@ class PublishPrecheck
     {
         $platform = $target->platform;
 
+        // Campaign links change length when they are published.
         $issues = $this->splitter->validateSections(
-            $target->sections,
+            $this->links->estimate($target),
             $platform,
             0,
             $target->account?->maxTextLength(),

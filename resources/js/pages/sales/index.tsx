@@ -1,23 +1,13 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
 import SalesController from '@/actions/App/Http/Controllers/SalesController';
 import Heading from '@/components/common/heading';
 import { index as salesRoute } from '@/routes/sales';
+import { show as campaignRoute } from '@/routes/sales/campaigns';
 
-type Campaign = {
-    id: string;
-    name: string;
-    utm_source: string | null;
-    utm_medium: string | null;
-    utm_campaign: string | null;
-    utm_term: string | null;
-    utm_content: string | null;
-    starts_on: string | null;
-    ends_on: string | null;
-    status: string;
-    leads_count: number;
-};
+import { CampaignForm } from './campaign-form';
+import type { Campaign } from './campaign-form';
 
 type Lead = {
     id: string;
@@ -33,6 +23,8 @@ type Props = {
     leads: Lead[];
     leadSummary: Record<(typeof LEAD_STATUSES)[number]['value'], number>;
     canManage: boolean;
+    /** Whether short links work, so clicks can be counted. */
+    countsClicks: boolean;
 };
 
 const LEAD_STATUSES = [
@@ -86,6 +78,7 @@ export default function SalesIndex({
     leads,
     leadSummary,
     canManage,
+    countsClicks,
 }: Props) {
     return (
         <>
@@ -93,231 +86,86 @@ export default function SalesIndex({
             <div className="space-y-8 p-4 md:p-6">
                 <Heading
                     title="Campaigns and leads"
-                    description="Internal workspace records only. No outbound messaging, tracking, or revenue attribution."
+                    description="Group posts, measure the clicks of their links and keep the people who got in touch."
                 />
 
                 <section className="space-y-4 rounded-xl border border-border p-5">
-                    <h2 className="text-lg font-semibold">UTM campaigns</h2>
+                    <h2 className="text-lg font-semibold">Campaigns</h2>
                     {canManage && (
-                        <Form
-                            {...SalesController.storeCampaign.form()}
-                            className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
-                        >
-                            {({ errors, processing }) => (
-                                <fieldset
-                                    disabled={!canManage}
-                                    className="contents"
-                                >
-                                    <label className="grid gap-1 text-sm">
-                                        Campaign name
-                                        <input
-                                            name="name"
-                                            required
-                                            maxLength={120}
-                                            className="rounded-md border border-input bg-background px-3 py-2"
-                                        />
-                                        {errors.name && (
-                                            <span className="text-destructive">
-                                                {errors.name}
-                                            </span>
-                                        )}
-                                    </label>
-                                    {(
-                                        [
-                                            'utm_source',
-                                            'utm_medium',
-                                            'utm_campaign',
-                                            'utm_term',
-                                            'utm_content',
-                                        ] as const
-                                    ).map((field) => (
-                                        <label
-                                            key={field}
-                                            className="grid gap-1 text-sm"
-                                        >
-                                            {field}
-                                            <input
-                                                name={field}
-                                                maxLength={255}
-                                                className="rounded-md border border-input bg-background px-3 py-2"
-                                            />
-                                        </label>
-                                    ))}
-                                    <label className="grid gap-1 text-sm">
-                                        Starts on
-                                        <input
-                                            name="starts_on"
-                                            type="date"
-                                            className="rounded-md border border-input bg-background px-3 py-2"
-                                        />
-                                    </label>
-                                    <label className="grid gap-1 text-sm">
-                                        Ends on
-                                        <input
-                                            name="ends_on"
-                                            type="date"
-                                            className="rounded-md border border-input bg-background px-3 py-2"
-                                        />
-                                        {errors.ends_on && (
-                                            <span className="text-destructive">
-                                                {errors.ends_on}
-                                            </span>
-                                        )}
-                                    </label>
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
-                                    >
-                                        Create campaign
-                                    </button>
-                                </fieldset>
-                            )}
-                        </Form>
+                        <CampaignForm canManage countsClicks={countsClicks} />
                     )}
                     {campaigns.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
                             No campaigns yet.
                         </p>
                     ) : (
-                        <div className="divide-y divide-border">
+                        <div className="divide-y divide-border border-t border-border">
                             {campaigns.map((campaign) => (
                                 <article
                                     key={campaign.id}
-                                    className="space-y-3 border-b border-border py-4 last:border-0"
+                                    className="space-y-3 py-4"
                                 >
-                                    <Form
-                                        {...SalesController.updateCampaign.form(
-                                            campaign.id,
-                                        )}
-                                        className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
-                                    >
-                                        {({ errors, processing }) => (
-                                            <fieldset
-                                                disabled={!canManage}
-                                                className="contents"
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <h3
+                                                className="font-medium"
+                                                translate="no"
                                             >
-                                                <label className="grid gap-1 text-sm">
-                                                    Campaign name
-                                                    <input
-                                                        name="name"
-                                                        required
-                                                        defaultValue={
-                                                            campaign.name
-                                                        }
-                                                        className="rounded-md border border-input bg-background px-3 py-2"
-                                                    />
-                                                    {errors.name && (
-                                                        <span className="text-destructive">
-                                                            {errors.name}
-                                                        </span>
-                                                    )}
-                                                </label>
-                                                {(
-                                                    [
-                                                        'utm_source',
-                                                        'utm_medium',
-                                                        'utm_campaign',
-                                                        'utm_term',
-                                                        'utm_content',
-                                                    ] as const
-                                                ).map((field) => (
-                                                    <label
-                                                        key={field}
-                                                        className="grid gap-1 text-sm"
-                                                    >
-                                                        {field}
-                                                        <input
-                                                            name={field}
-                                                            defaultValue={
-                                                                campaign[
-                                                                    field
-                                                                ] ?? ''
-                                                            }
-                                                            maxLength={255}
-                                                            className="rounded-md border border-input bg-background px-3 py-2"
-                                                        />
-                                                    </label>
-                                                ))}
-                                                <label className="grid gap-1 text-sm">
-                                                    Starts on
-                                                    <input
-                                                        name="starts_on"
-                                                        type="date"
-                                                        defaultValue={
-                                                            campaign.starts_on ??
-                                                            ''
-                                                        }
-                                                        className="rounded-md border border-input bg-background px-3 py-2"
-                                                    />
-                                                </label>
-                                                <label className="grid gap-1 text-sm">
-                                                    Ends on
-                                                    <input
-                                                        name="ends_on"
-                                                        type="date"
-                                                        defaultValue={
-                                                            campaign.ends_on ??
-                                                            ''
-                                                        }
-                                                        className="rounded-md border border-input bg-background px-3 py-2"
-                                                    />
-                                                    {errors.ends_on && (
-                                                        <span className="text-destructive">
-                                                            {errors.ends_on}
-                                                        </span>
-                                                    )}
-                                                </label>
-                                                <label className="grid gap-1 text-sm">
-                                                    Status
-                                                    <select
-                                                        name="status"
-                                                        defaultValue={
-                                                            campaign.status
-                                                        }
-                                                        className="rounded-md border border-input bg-background px-3 py-2"
-                                                    >
-                                                        <option value="draft">
-                                                            Draft
-                                                        </option>
-                                                        <option value="ready">
-                                                            Ready
-                                                        </option>
-                                                        <option value="archived">
-                                                            Archived
-                                                        </option>
-                                                    </select>
-                                                </label>
-                                                <div className="flex items-center gap-3">
-                                                    <button
-                                                        type="submit"
-                                                        disabled={processing}
-                                                        className="w-fit rounded-md border border-border px-3 py-1.5 text-sm disabled:opacity-50"
-                                                    >
-                                                        Save changes
-                                                    </button>
-                                                    <span className="text-xs text-muted-foreground">
-                                                        {campaign.leads_count ===
-                                                        1
-                                                            ? '1 lead'
-                                                            : `${campaign.leads_count} leads`}
+                                                {campaign.name}
+                                            </h3>
+                                            <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                                                <span>
+                                                    {campaign.posts_count === 1
+                                                        ? '1 post'
+                                                        : `${campaign.posts_count ?? 0} posts`}
+                                                </span>
+                                                {campaign.clicks != null && (
+                                                    <span>
+                                                        {campaign.clicks === 1
+                                                            ? '1 click'
+                                                            : `${campaign.clicks} clicks`}
                                                     </span>
-                                                </div>
-                                            </fieldset>
-                                        )}
-                                    </Form>
-                                    {canManage && (
-                                        <ConfirmDelete
-                                            label="Delete campaign"
-                                            onDelete={() =>
-                                                router.delete(
-                                                    SalesController.destroyCampaign(
-                                                        campaign.id,
-                                                    ).url,
-                                                )
-                                            }
-                                        />
-                                    )}
+                                                )}
+                                                <span>
+                                                    {campaign.leads_count === 1
+                                                        ? '1 lead'
+                                                        : `${campaign.leads_count} leads`}
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <Link
+                                            href={campaignRoute(campaign.id)}
+                                            className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
+                                        >
+                                            See results
+                                        </Link>
+                                    </div>
+                                    <details>
+                                        <summary className="cursor-pointer text-sm text-muted-foreground">
+                                            {canManage
+                                                ? 'Edit campaign'
+                                                : 'Campaign details'}
+                                        </summary>
+                                        <div className="mt-3 space-y-3">
+                                            <CampaignForm
+                                                campaign={campaign}
+                                                canManage={canManage}
+                                                countsClicks={countsClicks}
+                                            />
+                                            {canManage && (
+                                                <ConfirmDelete
+                                                    label="Delete campaign"
+                                                    onDelete={() =>
+                                                        router.delete(
+                                                            SalesController.destroyCampaign(
+                                                                campaign.id,
+                                                            ).url,
+                                                        )
+                                                    }
+                                                />
+                                            )}
+                                        </div>
+                                    </details>
                                 </article>
                             ))}
                         </div>

@@ -21,7 +21,10 @@ const campaign = {
     starts_on: null,
     ends_on: null,
     status: 'ready',
+    track_clicks: true,
     leads_count: 1,
+    posts_count: 2,
+    clicks: 5,
 };
 
 const lead = {
@@ -49,6 +52,7 @@ describe('SalesIndex', () => {
                 leads={[lead]}
                 leadSummary={leadSummary}
                 canManage
+                countsClicks
             />,
         );
 
@@ -57,6 +61,7 @@ describe('SalesIndex', () => {
         expect(
             screen.getByText(/not deduplicated people/i),
         ).toBeInTheDocument();
+        expect(screen.getByText('5 clicks')).toBeInTheDocument();
         expect(screen.getByDisplayValue('newsletter')).toBeInTheDocument();
         expect(
             screen.getByDisplayValue('synthetic@example.test'),
@@ -76,11 +81,15 @@ describe('SalesIndex', () => {
                 leads={[lead]}
                 leadSummary={leadSummary}
                 canManage={false}
+                countsClicks
             />,
         );
 
         expect(
-            screen.getByRole('textbox', { name: 'Campaign name' }),
+            screen.getByRole('textbox', {
+                name: 'Campaign name',
+                hidden: true,
+            }),
         ).toBeDisabled();
         expect(
             screen.queryByRole('button', { name: 'Add lead' }),
@@ -94,8 +103,10 @@ describe('SalesIndex', () => {
                 leads={[]}
                 leadSummary={leadSummary}
                 canManage
+                countsClicks
             />,
         );
+        fireEvent.click(screen.getByText('Edit campaign'));
         fireEvent.click(
             screen.getByRole('button', { name: 'Delete campaign' }),
         );

@@ -68,6 +68,8 @@ type Props = {
         skip: boolean;
         onChange: (skip: boolean) => void;
     };
+    /** Campaign picker, already bound to the post. */
+    campaign?: ReactNode;
     /** Insert a chosen emoji at the editor caret. */
     onInsertEmoji: (emoji: string) => void;
     /** Recently-used emoji, newest first. */
@@ -94,6 +96,7 @@ export function ComposerToolbar({
     handleFiles,
     boost,
     syncPipeline,
+    campaign,
     onInsertEmoji,
     emojiRecents,
     emojiSkinTone,
@@ -314,6 +317,8 @@ export function ComposerToolbar({
                     </EToolButton>
                 </>
             )}
+
+            {campaign}
 
             {!readOnly && boost !== undefined && (
                 <BoostPopover

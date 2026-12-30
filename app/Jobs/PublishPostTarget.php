@@ -22,6 +22,7 @@ use App\Notifications\AccountNeedsAttentionNotification;
 use App\Notifications\PostPublishedNotification;
 use App\Notifications\PublishFailedNotification;
 use App\Services\Billing\WorkspaceSubscriptionGate;
+use App\Services\Links\TrackedLinks;
 use App\Services\Publishing\BackoffSchedule;
 use App\Services\Publishing\PostStatusRollup;
 use App\Services\Publishing\PublishConnectorRegistry;
@@ -361,7 +362,7 @@ class PublishPostTarget implements ShouldQueue
 
         return new PublishContext(
             target: $target,
-            segments: $target->sections,
+            segments: app(TrackedLinks::class)->publishable($target),
             media: $media,
             account: $target->account()->firstOrFail(),
             credentials: $credentials,

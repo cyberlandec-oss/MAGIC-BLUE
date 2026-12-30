@@ -64,6 +64,7 @@ import {
 } from '@/types/compose';
 import type { GifItem } from '@/types/gifs';
 
+import { CampaignPopover } from './campaign-popover';
 import CharCounter from './char-counter';
 import { ComposerToolbar } from './composer-toolbar';
 import { ConflictDialog } from './conflict-dialog';
@@ -1358,7 +1359,7 @@ export default function Composer({
 
                 {/* Toolbar — editing controls when editable; just the attached
                 media when read-only (skipped entirely if there's none). */}
-                {(!readOnly || state.media.length > 0) && (
+                {(!readOnly || post !== null || state.media.length > 0) && (
                     <ComposerToolbar
                         readOnly={readOnly}
                         onInsertEmoji={insertEmoji}
@@ -1418,6 +1419,13 @@ export default function Composer({
                                           }),
                                   }
                                 : undefined
+                        }
+                        campaign={
+                            <CampaignPopover
+                                postId={state.postId}
+                                initial={post?.campaign ?? null}
+                                onEnsurePost={ensurePost}
+                            />
                         }
                         media={state.media}
                         onToggleAutoSplit={() =>

@@ -29,6 +29,7 @@ final class SalesRules
             'starts_on' => ['nullable', 'date'],
             'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
             'status' => [$status, Rule::enum(SalesCampaignStatus::class)],
+            'track_clicks' => ['sometimes', 'boolean'],
         ];
     }
 
