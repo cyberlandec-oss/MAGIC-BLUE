@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Engagement;
 
+use App\Enums\AutoReplyChannel;
 use App\Models\PostTarget;
 use App\Services\Metrics\MetricsCaptureCadence;
 use App\Support\InstanceSettings;
@@ -69,7 +70,24 @@ class ReplyFetchCadence
         $cap = (int) config('engagement.max_empty_backoff', 8);
         $multiplier = min(2 ** max(0, $target->reply_fetch_empty_streak), $cap);
 
-        return $base * $multiplier;
+        return min($base * $multiplier, $this->autoReplyIntervalMinutes($target, $now) ?? PHP_INT_MAX);
+    }
+
+    /**
+     * People who get an automatic reply expect it soon, so those accounts are
+     * checked more often and do not slow down when nothing arrives.
+     */
+    private function autoReplyIntervalMinutes(PostTarget $target, CarbonImmutable $now): ?int
+    {
+        if ($target->posted_at === null || $target->account?->answersByItself(AutoReplyChannel::Comment) !== true) {
+            return null;
+        }
+
+        $ageHours = $target->posted_at->diffInHours($now);
+        /** @var list<array{max_age_hours: int, interval_minutes: int}> $bands */
+        $bands = config('auto-replies.comment_refresh');
+
+        return array_find($bands, fn (array $band): bool => $ageHours < $band['max_age_hours'])['interval_minutes'] ?? null;
     }
 
     public function isDue(PostTarget $target, CarbonImmutable $now): bool

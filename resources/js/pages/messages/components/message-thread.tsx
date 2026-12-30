@@ -92,7 +92,9 @@ export function MessageThread({ conversation, messages, loading }: Props) {
                                     </span>
                                 ) : (
                                     <>
-                                        You ·{' '}
+                                        {message.is_automatic
+                                            ? 'Automatic ·'
+                                            : 'You ·'}{' '}
                                         {relativeTime(
                                             message.remote_created_at,
                                         )}

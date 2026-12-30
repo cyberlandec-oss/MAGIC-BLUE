@@ -28,8 +28,9 @@ use Override;
  * @property string $original_url
  * @property string $url
  * @property int $clicks
+ * @property string|null $auto_reply 'website' or 'whatsapp' when it went out in an automatic reply
  */
-#[Fillable(['workspace_id', 'sales_campaign_id', 'post_id', 'platform', 'code', 'dedupe_key', 'original_url', 'url', 'clicks'])]
+#[Fillable(['workspace_id', 'sales_campaign_id', 'post_id', 'platform', 'code', 'dedupe_key', 'original_url', 'url', 'clicks', 'auto_reply'])]
 class TrackedLink extends Model
 {
     /** @use HasFactory<TrackedLinkFactory> */

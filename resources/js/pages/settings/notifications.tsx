@@ -33,6 +33,12 @@ const EVENTS: { key: string; label: string; description: string }[] = [
             'When a client approves a post, asks for changes, or its time comes without an answer.',
     },
     {
+        key: 'auto_reply',
+        label: 'Automatic replies',
+        description:
+            'When a complaint needs a person, or an automatic reply could not be sent.',
+    },
+    {
         key: 'workspace_invite',
         label: 'Workspace activity',
         description: 'Invitations and members joining.',
@@ -109,6 +115,7 @@ export default function Notifications() {
                                     mail:
                                         event.key === 'publish_failed' ||
                                         event.key === 'client_approval' ||
+                                        event.key === 'auto_reply' ||
                                         event.key === 'account_needs_attention',
                                 };
 

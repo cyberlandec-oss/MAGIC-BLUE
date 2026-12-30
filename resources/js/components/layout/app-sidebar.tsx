@@ -11,6 +11,7 @@ import { SidebarFooterCard } from '@/components/layout/sidebar-footer-card';
 import type { IconComponent } from '@/components/ui/icons';
 import {
     Blocks,
+    Bot,
     CalendarDays,
     ChartColumn,
     CreditCard,
@@ -64,6 +65,7 @@ import { appVersion, githubReleaseUrl } from '@/lib/version';
 import { dashboard } from '@/routes';
 import { index as accountsRoute } from '@/routes/accounts';
 import { index as analyticsRoute } from '@/routes/analytics';
+import { index as autoRepliesRoute } from '@/routes/auto-replies';
 import { index as calendarRoute } from '@/routes/calendar';
 import { index as engagementRoute } from '@/routes/engagement';
 import { index as messagesRoute } from '@/routes/messages';
@@ -107,6 +109,7 @@ const postsNavItems: NavItem[] = [
     { title: 'Accounts', href: accountsRoute(), icon: Share2 },
     { title: 'Engagement', href: engagementRoute(), icon: MessageCircle },
     { title: 'Messages', href: messagesRoute(), icon: MessageSquare },
+    { title: 'Automatic replies', href: autoRepliesRoute(), icon: Bot },
 ];
 
 export function AppSidebar({
@@ -267,6 +270,9 @@ export function AppSidebar({
                                         (item.title !== 'Engagement' ||
                                             features?.engagement) &&
                                         (item.title !== 'Messages' ||
+                                            features?.messages) &&
+                                        (item.title !== 'Automatic replies' ||
+                                            features?.engagement ||
                                             features?.messages),
                                 )
                                 .map((item) => (

@@ -20,6 +20,7 @@ final class MessageListItem
             'attachments' => self::attachments($message),
             'remote_created_at' => $message->remote_created_at?->toIso8601String(),
             'is_ours' => $message->is_ours,
+            'is_automatic' => (bool) $message->is_automatic,
             'send_status' => $message->send_status?->value,
         ];
     }

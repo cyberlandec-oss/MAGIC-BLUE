@@ -28,12 +28,13 @@ use Override;
  * @property array<string, mixed>|null $attachments
  * @property CarbonImmutable|null $remote_created_at
  * @property bool $is_ours
+ * @property bool $is_automatic
  * @property SendStatus|null $send_status
  * @property string|null $our_remote_id
  */
 #[Fillable([
     'workspace_id', 'conversation_id', 'remote_message_id', 'direction', 'author_remote_id',
-    'text', 'attachments', 'remote_created_at', 'is_ours', 'send_status', 'our_remote_id',
+    'text', 'attachments', 'remote_created_at', 'is_ours', 'is_automatic', 'send_status', 'our_remote_id',
 ])]
 class DirectMessage extends Model
 {
@@ -53,6 +54,7 @@ class DirectMessage extends Model
             'attachments' => 'array',
             'remote_created_at' => 'immutable_datetime',
             'is_ours' => 'boolean',
+            'is_automatic' => 'boolean',
             'send_status' => SendStatus::class,
         ];
     }

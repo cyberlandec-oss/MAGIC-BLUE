@@ -10,6 +10,7 @@ use App\Jobs\FetchPostTargetReplies;
 use App\Models\PostTarget;
 use App\Models\PostTargetReply;
 use App\Notifications\NewRepliesNotification;
+use App\Services\AutoReplies\AutoResponder;
 use Illuminate\Support\Facades\Date;
 
 /**
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\Date;
  */
 class ReplyPersister
 {
+    public function __construct(private readonly AutoResponder $autoResponder) {}
+
     /**
      * @return list<PostTargetReply> the freshly-inserted inbound replies
      */
@@ -68,6 +71,10 @@ class ReplyPersister
 
         $this->recalculateConversations($target);
         $this->notify($target, $inserted);
+
+        // The comments are already safe: a problem answering them must not make
+        // the whole fetch run again.
+        rescue(fn () => $this->autoResponder->comments($target, $inserted));
 
         return $inserted;
     }

@@ -56,12 +56,14 @@ class DispatchDueReplyFetches extends Command
             (int) collect((array) config('engagement.reply_refresh'))->min('interval_minutes'),
             (int) config('engagement.steady_interval_minutes', 1440),
         );
+        $finestInterval = min($finestInterval, (int) collect(config()->array('auto-replies.comment_refresh'))->min('interval_minutes'));
         $staleBefore = $now->subMinutes($finestInterval);
 
         /** @var array<string, true> $batchAccountIds */
         $batchAccountIds = [];
 
         PostTarget::query()
+            ->with('account.autoReplySetting')
             ->where('status', PostTargetStatus::Published->value)
             ->whereNotNull('remote_id')
             ->whereNotNull('posted_at')

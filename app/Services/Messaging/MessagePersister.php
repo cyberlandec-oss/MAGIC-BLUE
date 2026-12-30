@@ -9,11 +9,14 @@ use App\Enums\MessageDirection;
 use App\Models\ConnectedAccount;
 use App\Models\Conversation;
 use App\Models\DirectMessage;
+use App\Services\AutoReplies\AutoResponder;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 class MessagePersister
 {
+    public function __construct(private readonly AutoResponder $autoResponder) {}
+
     /**
      * @param  list<FetchedConversation>  $conversations
      * @return int number of newly inserted inbound messages
@@ -21,6 +24,7 @@ class MessagePersister
     public function persist(ConnectedAccount $account, array $conversations): int
     {
         $insertedInbound = 0;
+        $received = [];
 
         foreach ($conversations as $fetched) {
             $existing = Conversation::withoutGlobalScopes()
@@ -74,10 +78,12 @@ class MessagePersister
 
                 if ($row->wasRecentlyCreated && $message->direction === MessageDirection::Inbound) {
                     $insertedInbound++;
+                    $received[$conversation->id][] = $row;
                 }
             }
 
             $this->rollup($conversation);
+            rescue(fn () => $this->autoResponder->messages($account, $conversation, $received[$conversation->id] ?? []));
         }
 
         return $insertedInbound;

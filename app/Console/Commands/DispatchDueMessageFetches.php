@@ -37,6 +37,7 @@ class DispatchDueMessageFetches extends Command
             ->whereNull('disabled_at')
             ->where('status', ConnectedAccountStatus::Active->value)
             ->where(fn ($q) => $q->whereNull('messaging_rate_limited_until')->orWhere('messaging_rate_limited_until', '<=', $now))
+            ->with('autoReplySetting')
             ->get()
             ->filter(fn (ConnectedAccount $a) => $a->canReceiveDirectMessages())
             ->filter(fn (ConnectedAccount $a) => $cadence->isDue($a, $now))

@@ -81,7 +81,9 @@ export function ReplyThread({
                                     </span>
                                 ) : (
                                     <>
-                                        You ·{' '}
+                                        {reply.is_automatic
+                                            ? 'Automatic ·'
+                                            : 'You ·'}{' '}
                                         {relativeTime(reply.remote_created_at)}
                                     </>
                                 )}

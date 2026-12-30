@@ -93,4 +93,5 @@ require __DIR__.'/engagement.php';
 require __DIR__.'/messaging.php';
 require __DIR__.'/feedback.php';
 require __DIR__.'/commercial.php';
+require __DIR__.'/auto-replies.php';
 require __DIR__.'/ads.php';

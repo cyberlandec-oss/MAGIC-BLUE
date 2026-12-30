@@ -93,7 +93,7 @@ class TrackedLinks
      * A short link for $url. Asking again with the same key and address returns
      * the same link.
      *
-     * @param  array{workspace_id: string, sales_campaign_id?: string|null, post_id?: string|null, platform: Platform}  $attributes
+     * @param  array{workspace_id: string, sales_campaign_id?: string|null, post_id?: string|null, platform: Platform, auto_reply?: string}  $attributes
      */
     public function link(string $key, string $url, string $destination, array $attributes): TrackedLink
     {
