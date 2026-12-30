@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
 import Composer from '@/components/compose/composer';
+import { ApprovalBadge } from '@/components/posts/approval-badge';
 import { PostPageActions } from '@/components/posts/post-page-actions';
 import { PublishedPostView } from '@/components/posts/published-post-view';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,7 @@ export default function ComposePage({
         <>
             <Head title={title || 'Compose'} />
             <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 sm:px-6">
-                <div className="sticky top-0 z-10 mb-5 flex items-center gap-2 border-b border-border bg-background/85 px-2 py-2 backdrop-blur-md">
+                <div className="sticky top-0 z-10 mb-5 flex flex-wrap items-center gap-2 border-b border-border bg-background/85 px-2 py-2 backdrop-blur-md">
                     <Button
                         nativeButton={false}
                         variant="ghost"
@@ -41,7 +42,7 @@ export default function ComposePage({
                         Posts
                     </Button>
                     <div className="h-4 w-px bg-border" aria-hidden />
-                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <div className="flex min-w-24 flex-1 items-center gap-1.5">
                         <PenLine
                             className="size-3.5 shrink-0 text-muted-foreground"
                             aria-hidden
@@ -50,6 +51,12 @@ export default function ComposePage({
                             {title || 'Untitled draft'}
                         </span>
                     </div>
+                    {post && (
+                        <ApprovalBadge
+                            status={post.approval_status}
+                            postStatus={post.status}
+                        />
+                    )}
                     {post && <PostPageActions post={post} />}
                 </div>
 

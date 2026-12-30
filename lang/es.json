@@ -302,5 +302,15 @@
     "What it may do": "Qué puede hacer",
     "Connect": "Conectar",
     "Cancel": "Cancelar",
-    "What it reads, including messages and lead contact details, is sent to the company behind the assistant. You can change this or disconnect it under Settings > AI assistants.": "Lo que lea, incluidos los mensajes y los datos de tus contactos, se envía a la empresa del asistente. Puedes cambiarlo o desconectarlo en Ajustes > Asistentes de IA."
+    "What it reads, including messages and lead contact details, is sent to the company behind the assistant. You can change this or disconnect it under Settings > AI assistants.": "Lo que lea, incluidos los mensajes y los datos de tus contactos, se envía a la empresa del asistente. Puedes cambiarlo o desconectarlo en Ajustes > Asistentes de IA.",
+    "This post needs client approval before it can be published.": "Esta publicación necesita la aprobación del cliente antes de publicarse.",
+    "This post has already been published.": "Esta publicación ya se publicó.",
+    "Write your name.": "Escribe tu nombre.",
+    "Write what you would like to change.": "Escribe qué te gustaría cambiar.",
+    "The post changed while you were looking at it. Check it again before you answer.": "La publicación cambió mientras la veías. Revísala de nuevo antes de responder.",
+    ":name approved a post": ":name aprobó una publicación",
+    ":name asked for changes to a post": ":name pidió cambios en una publicación",
+    "Comment: :comment": "Comentario: :comment",
+    "A post did not go out: client approval is missing": "Una publicación no salió: falta la aprobación del cliente",
+    "It reached its scheduled time without client approval. Get the approval and pick a new time.": "Llegó su hora sin la aprobación del cliente. Consigue la aprobación y elige una nueva hora."
 }

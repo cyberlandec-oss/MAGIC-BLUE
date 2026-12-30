@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 use Override;
 
@@ -128,6 +129,16 @@ class Post extends Model
     public function shares(): HasMany
     {
         return $this->hasMany(PostShare::class);
+    }
+
+    /**
+     * The client approval this post needs, if any.
+     *
+     * @return HasOne<PostApproval, $this>
+     */
+    public function approval(): HasOne
+    {
+        return $this->hasOne(PostApproval::class)->whereNull('cancelled_at');
     }
 
     /**

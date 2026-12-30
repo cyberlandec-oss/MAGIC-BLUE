@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\ApprovalStatus;
 use App\Enums\PostTargetStatus;
 use App\Models\Post;
+use App\Models\PostApproval;
 use App\Models\PostTarget;
 use Illuminate\Support\Facades\Queue;
 
@@ -68,4 +70,21 @@ test('retrying a non-failed target is rejected', function () {
 
     $this->withToken($token)->postJson("/api/v1/posts/{$post->id}/targets/{$target->id}/retry")
         ->assertStatus(422);
+});
+
+test('a post waiting for the client is neither published nor retried', function () {
+    Queue::fake();
+    [$user, $workspace, $token] = issuedKey();
+    $post = Post::factory()->for($workspace)->create(['author_id' => $user->id]);
+    $target = PostTarget::factory()->for($post)->failed()->create();
+    $approval = PostApproval::factory()->for($post)->create();
+
+    $this->withToken($token)->postJson("/api/v1/posts/{$post->id}/publish")
+        ->assertStatus(422)->assertJsonPath('code', 'approval_required');
+    $this->withToken($token)->postJson("/api/v1/posts/{$post->id}/targets/{$target->id}/retry")
+        ->assertStatus(422)->assertJsonPath('code', 'approval_required');
+    Queue::assertNothingPushed();
+
+    $approval->update(['status' => ApprovalStatus::Approved]);
+    $this->withToken($token)->postJson("/api/v1/posts/{$post->id}/publish")->assertStatus(202);
 });

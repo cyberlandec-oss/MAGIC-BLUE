@@ -10,8 +10,9 @@ import { useSchedulingTimezone } from '@/hooks/posts/use-scheduling-timezone';
 import { dayjs, toUserTz } from '@/lib/datetime/dayjs';
 import { postStatusMeta } from '@/lib/posts/status';
 import { cn } from '@/lib/utils';
-import type { PlatformName, PostStatus } from '@/types/compose';
+import type { ApprovalStatus, PlatformName, PostStatus } from '@/types/compose';
 
+import { ApprovalBadge, showsApproval } from './approval-badge';
 import { PostRowActions } from './post-row-actions';
 
 export type { PostStatus } from '@/types/compose';
@@ -23,6 +24,7 @@ export type PostRowData = {
     source_post_id?: string | null;
     status: PostStatus;
     status_label: string;
+    approval_status?: ApprovalStatus | null;
     author: string | null;
     target_count: number;
     updated_at: string;
@@ -177,6 +179,18 @@ export function PostRow({ post }: { post: PostRowData }) {
             </span>
         ),
     });
+
+    if (showsApproval(post.approval_status, post.status)) {
+        metaParts.push({
+            key: 'approval',
+            node: (
+                <ApprovalBadge
+                    status={post.approval_status}
+                    postStatus={post.status}
+                />
+            ),
+        });
+    }
 
     // The one actionable signal a list needs: that something failed, and how
     // much. Detail and retry stay in the actions menu / on opening the post.

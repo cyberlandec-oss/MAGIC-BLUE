@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Models\ConnectedAccount;
 use App\Models\Post;
 use App\Models\PostShare;
+use App\Models\PostTarget;
 use App\Models\User;
 use App\Models\Workspace;
 
@@ -42,4 +44,14 @@ it('shows not-available for unknown / revoked / expired tokens', function (): vo
 
     shareFor('expired-token', fn ($f) => $f->expired());
     $this->get('/share/expired-token')->assertInertia(fn ($page) => $page->where('post', null));
+});
+
+it('shows the accounts to a visitor signed in to another workspace', function (): void {
+    $share = shareFor('foreign-token');
+    $account = ConnectedAccount::factory()->create(['workspace_id' => $share->post()->withoutGlobalScopes()->sole()->workspace_id, 'handle' => '@owner']);
+    PostTarget::factory()->create(['post_id' => $share->post_id, 'connected_account_id' => $account->id]);
+    $visitor = User::factory()->create(['current_workspace_id' => Workspace::factory()->create()->id]);
+
+    $this->actingAs($visitor)->get('/share/foreign-token')
+        ->assertInertia(fn ($page) => $page->where('post.targets.0.handle', '@owner'));
 });

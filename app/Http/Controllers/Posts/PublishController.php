@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Posts;
 
+use App\Enums\Platform;
 use App\Enums\PostStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Services\Billing\WorkspaceSubscriptionGate;
+use App\Services\Posts\PostApprovalService;
 use App\Services\Posts\PublishPrecheck;
 use App\Services\Publishing\PublishDispatcher;
 use App\Support\PostView;
@@ -22,15 +24,16 @@ class PublishController extends Controller
         PublishDispatcher $dispatcher,
         WorkspaceSubscriptionGate $subscriptions,
         PublishPrecheck $precheck,
+        PostApprovalService $approvals,
     ): JsonResponse {
         abort_unless($request->user()->can('update', $post), 403);
 
         $workspace = $post->workspace()->firstOrFail();
 
         if ($post->loadMissing('targets')->targets->isEmpty()) {
-            return response()->json([
-                'message' => __('Select at least one account to publish.'),
-            ], 422);
+            $message = __('Select at least one account to publish.');
+
+            return response()->json(['message' => $message, 'errors' => ['post' => [$message]]], 422);
         }
 
         if (! $subscriptions->canPublish($workspace)) {
@@ -45,8 +48,15 @@ class PublishController extends Controller
             return response()->json([
                 'message' => __('Some accounts can\'t be published yet.'),
                 'blocked' => $blocked,
+                // The web client only receives `errors` from a 422.
+                'errors' => ['post' => [implode(' ', array_map(
+                    fn (array $target): string => trim($target['handle'].': '.$precheck->describe($target['issues'], Platform::from($target['platform'])), ': '),
+                    $blocked,
+                ))]],
             ], 422);
         }
+
+        $approvals->ensureApproved($post);
 
         $post->forceFill(['status' => PostStatus::Publishing->value])->save();
 

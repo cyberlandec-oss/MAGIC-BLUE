@@ -9,6 +9,7 @@ use App\Enums\PostTargetStatus;
 use App\Jobs\PublishPostTarget;
 use App\Models\Post;
 use App\Models\PostTarget;
+use App\Services\Posts\PostApprovalService;
 use App\Services\Posts\PublishPrecheck;
 
 class PublishDispatcher
@@ -23,6 +24,7 @@ class PublishDispatcher
     public function __construct(
         private readonly PublishPrecheck $precheck,
         private readonly PostStatusRollup $rollup,
+        private readonly PostApprovalService $approvals,
     ) {}
 
     /**
@@ -38,6 +40,7 @@ class PublishDispatcher
     {
         $post->loadMissing(['targets.account', 'media']);
 
+        $approvalMissing = $this->approvals->blocks($post);
         $issuesByAccount = [];
         foreach ($this->precheck->blockingTargets($post) as $blocked) {
             $issuesByAccount[$blocked['connected_account_id']] = $blocked['issues'];
@@ -49,9 +52,17 @@ class PublishDispatcher
                 continue;
             }
 
+            // Callers refuse earlier; this covers an edit made in between.
+            if ($approvalMissing) {
+                $this->markBlocked($target, PostApprovalService::blockedMessage());
+                $marked = true;
+
+                continue;
+            }
+
             $issues = $issuesByAccount[(string) $target->connected_account_id] ?? null;
             if ($issues !== null) {
-                $this->markBlocked($target, $issues);
+                $this->markBlocked($target, $this->precheck->describe($issues, $target->platform));
                 $marked = true;
 
                 continue;
@@ -68,15 +79,13 @@ class PublishDispatcher
     /**
      * Record a precheck-blocked target as a terminal validation failure instead of
      * dispatching a job the connector would only reject at the platform API.
-     *
-     * @param  list<string>  $issues
      */
-    private function markBlocked(PostTarget $target, array $issues): void
+    private function markBlocked(PostTarget $target, string $message): void
     {
         $target->forceFill([
             'status' => PostTargetStatus::Failed->value,
             'error_kind' => ErrorKind::Validation->value,
-            'error_message' => $this->precheck->describe($issues, $target->platform),
+            'error_message' => $message,
             'next_attempt_at' => null,
         ])->save();
     }

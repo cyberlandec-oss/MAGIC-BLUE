@@ -20,7 +20,7 @@ import { FacebookPreview } from './preview/facebook-preview';
 import { InstagramPreview } from './preview/instagram-preview';
 import { ThreadsPreview } from './preview/threads-preview';
 
-const PLATFORM_LABELS: Record<PlatformName, string> = {
+export const PLATFORM_LABELS: Record<PlatformName, string> = {
     x: 'X',
     bluesky: 'Bluesky',
     linkedin: 'LinkedIn',
@@ -190,6 +190,33 @@ function PlatformPreviewPost({
     );
 }
 
+/** The post as the network shows it, without the composer's chrome around it. */
+export function PlatformPreviewBody({ preview }: { preview: PlatformPreview }) {
+    switch (preview.platform) {
+        case 'instagram':
+            return <InstagramPreview preview={preview} />;
+        case 'facebook':
+            return <FacebookPreview preview={preview} />;
+        case 'threads':
+            return <ThreadsPreview preview={preview} />;
+        default:
+            return (
+                <div className="p-4">
+                    <div className="rounded-3xl border border-border bg-background px-4 pt-4 shadow-xs">
+                        {preview.items.map((item, index) => (
+                            <PlatformPreviewPost
+                                key={item.id}
+                                preview={preview}
+                                item={item}
+                                isLast={index === preview.items.length - 1}
+                            />
+                        ))}
+                    </div>
+                </div>
+            );
+    }
+}
+
 export function PlatformPreviewPanel({
     preview,
 }: {
@@ -242,28 +269,17 @@ export function PlatformPreviewPanel({
                         </p>
                     </div>
                 </div>
-            ) : preview.platform === 'instagram' ? (
-                <InstagramPreview preview={preview} />
-            ) : preview.platform === 'facebook' ? (
-                <FacebookPreview preview={preview} />
-            ) : preview.platform === 'threads' ? (
-                <ThreadsPreview preview={preview} />
             ) : (
-                <div className="p-4">
-                    <div className="rounded-3xl border border-border bg-background px-4 pt-4 shadow-xs">
-                        {preview.items.map((item, index) => (
-                            <PlatformPreviewPost
-                                key={item.id}
-                                preview={preview}
-                                item={item}
-                                isLast={index === preview.items.length - 1}
-                            />
-                        ))}
-                    </div>
-                    <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
-                        {previewSummary(preview)}
-                    </p>
-                </div>
+                <>
+                    <PlatformPreviewBody preview={preview} />
+                    {!['instagram', 'facebook', 'threads'].includes(
+                        preview.platform,
+                    ) && (
+                        <p className="-mt-1 px-4 pb-4 text-[12px] leading-5 text-muted-foreground">
+                            {previewSummary(preview)}
+                        </p>
+                    )}
+                </>
             )}
         </aside>
     );

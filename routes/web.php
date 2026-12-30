@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClientApprovalController;
 use App\Http\Controllers\CommandSearchController;
 use App\Http\Controllers\ContentAssistantUsageController;
 use App\Http\Controllers\DashboardController;
@@ -24,6 +25,17 @@ Route::get('/share/{token}', [PublicShareController::class, 'show'])
     ->middleware([NoIndex::class, 'throttle:30,1'])
     ->name('share.show')
     ->where('token', '[A-Za-z0-9\-]+');
+
+Route::middleware(NoIndex::class)->group(function (): void {
+    Route::get('/approve/{token}', [ClientApprovalController::class, 'show'])
+        ->middleware('throttle:30,1')
+        ->name('approvals.show')
+        ->where('token', '[A-Za-z0-9]+');
+    Route::post('/approve/{token}', [ClientApprovalController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('approvals.store')
+        ->where('token', '[A-Za-z0-9]+');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');

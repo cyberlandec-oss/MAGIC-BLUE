@@ -7,6 +7,7 @@ namespace App\Support;
 use App\Models\Post;
 use App\Models\PostMedia;
 use App\Models\PostTarget;
+use App\Services\Posts\PostApprovalService;
 
 final class PostListItem
 {
@@ -22,6 +23,7 @@ final class PostListItem
             'source_post_id' => $post->source_post_id,
             'status' => $post->status->value,
             'status_label' => $post->status->label(),
+            'approval_status' => app(PostApprovalService::class)->status($post)?->value,
             'author' => $post->author?->name,
             'target_count' => $post->targets->count(),
             'media_count' => $post->media->count(),

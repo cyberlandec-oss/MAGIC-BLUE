@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import ComposerController from '@/actions/App/Http/Controllers/Posts/ComposerController';
 import PostingScheduleController from '@/actions/App/Http/Controllers/Posts/PostingScheduleController';
 import PostScheduleController from '@/actions/App/Http/Controllers/Posts/PostScheduleController';
+import { ApprovalDialog } from '@/components/posts/approval-dialog';
 import { Send } from '@/components/ui/icons';
 import {
     Tooltip,
@@ -82,39 +83,6 @@ function limitsFor(
     );
 }
 
-// onHttpException's response.data is typed `string` but may arrive already
-// parsed at runtime — handle both, mirroring the pattern in
-// resources/js/hooks/compose/use-autosave.ts.
-function parseServerBlocked(raw: unknown): AccountBlock[] {
-    let data: unknown = raw;
-    if (typeof raw === 'string') {
-        try {
-            data = JSON.parse(raw);
-        } catch {
-            return [];
-        }
-    }
-    if (typeof data !== 'object' || data === null || !('blocked' in data)) {
-        return [];
-    }
-    const blocked = (data as { blocked?: unknown }).blocked;
-    if (!Array.isArray(blocked)) {
-        return [];
-    }
-
-    return blocked.map((item) => ({
-        accountId: String(
-            (item as { connected_account_id?: string }).connected_account_id ??
-                '',
-        ),
-        handle: String((item as { handle?: string }).handle ?? ''),
-        platform: (item as { platform?: unknown }).platform as PlatformName,
-        reasons:
-            ((item as { issues?: unknown })
-                .issues as AccountBlock['reasons']) ?? [],
-    }));
-}
-
 type ShortcutEvent = Pick<
     KeyboardEvent,
     'altKey' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'
@@ -176,15 +144,12 @@ export function SubmitBar({
     );
     const [noSlot, setNoSlot] = useState(false);
     const [pastTime, setPastTime] = useState(false);
+    const [approvalPostId, setApprovalPostId] = useState<string | null>(null);
     const attentionBlocked = attentionHandles.length > 0;
-    // Server-reported blocks (belt-and-suspenders for edge cases the client
-    // pre-check missed). Keyed identically to client AccountBlock.
-    const [serverBlocked, setServerBlocked] = useState<AccountBlock[]>([]);
+    // Why the server refused the last attempt, in its own words.
+    const [rejection, setRejection] = useState<string | null>(null);
     // Only reveal the block list after a submit attempt, so it doesn't nag before.
     const [showBlocked, setShowBlocked] = useState(false);
-
-    // Prefer live client blocks; fall back to the last server response.
-    const blocks = blockedAccounts.length > 0 ? blockedAccounts : serverBlocked;
 
     const submitLabel =
         tray.mode === 'now'
@@ -193,10 +158,19 @@ export function SubmitBar({
               ? 'Add to queue'
               : 'Schedule';
 
+    async function openApproval() {
+        // The client must see what is on screen, so save it first.
+        await onSaveDraft();
+        const id = postId ?? (await onEnsurePost());
+        if (id) {
+            setRejection(null);
+            setApprovalPostId(id);
+        }
+    }
+
     async function handleSubmit() {
         if (hasBlockingIssues(blockedAccounts)) {
             setShowBlocked(true);
-            setServerBlocked([]);
 
             return;
         }
@@ -216,6 +190,7 @@ export function SubmitBar({
 
         setNoSlot(false);
         setPastTime(false);
+        setRejection(null);
         // Flush pending edits AND wait for them to persist before publishing —
         // otherwise the publish request races the save that attaches media to
         // the post, and the post publishes without its media.
@@ -233,7 +208,7 @@ export function SubmitBar({
             router.visit(ComposerController.show(id).url);
         };
         const handleSubmitException = (
-            response: { status: number; data?: unknown },
+            response: { status: number },
             revert: () => void,
         ) => {
             revert();
@@ -242,13 +217,17 @@ export function SubmitBar({
 
                 return;
             }
-            if (response.status === 422) {
-                const blocked = parseServerBlocked(response.data);
-                if (blocked.length > 0) {
-                    setServerBlocked(blocked);
-                    setShowBlocked(true);
-                }
-            }
+            setRejection('Something went wrong. Try again.');
+        };
+        // useHttp reports a 422 here and never through onHttpException.
+        const handleRejected = (
+            errors: Record<string, string>,
+            revert: () => void,
+        ) => {
+            revert();
+            setRejection(
+                Object.values(errors)[0] ?? 'Something went wrong. Try again.',
+            );
         };
 
         if (tray.mode === 'now') {
@@ -259,6 +238,7 @@ export function SubmitBar({
                 onSuccess,
                 onHttpException: (response) =>
                     handleSubmitException(response, revert),
+                onError: (errors) => handleRejected(errors, revert),
                 onNetworkError: revert,
             });
 
@@ -273,12 +253,12 @@ export function SubmitBar({
             );
             await http.post(queue(id).url, {
                 onSuccess,
-                // 422 = no open slot in the workspace posting schedule.
-                onHttpException: (response) => {
-                    handleSubmitException(response, revert);
-                    if (response.status === 422) {
-                        setNoSlot(true);
-                    }
+                onHttpException: (response) =>
+                    handleSubmitException(response, revert),
+                // No open slot in the workspace posting schedule.
+                onError: () => {
+                    revert();
+                    setNoSlot(true);
                 },
                 onNetworkError: revert,
             });
@@ -291,12 +271,12 @@ export function SubmitBar({
         http.transform(() => ({ scheduled_at: tray.pickedAt }));
         await http.put(PostScheduleController.update(id).url, {
             onSuccess,
-            // 422 = the chosen time is in the past (server guard).
-            onHttpException: (response) => {
-                handleSubmitException(response, revert);
-                if (response.status === 422) {
-                    setPastTime(true);
-                }
+            onHttpException: (response) =>
+                handleSubmitException(response, revert),
+            // The chosen time is in the past (server guard).
+            onError: () => {
+                revert();
+                setPastTime(true);
             },
             onNetworkError: revert,
         });
@@ -361,6 +341,13 @@ export function SubmitBar({
                 >
                     Save draft
                 </TrayButton>
+                <TrayButton
+                    onClick={() => void openApproval()}
+                    disabled={disabled || uploading || http.processing}
+                    className="flex-1 sm:flex-none"
+                >
+                    Client approval
+                </TrayButton>
                 {/* A disabled button emits no hover events, so wrap it in a
                     focusable span that carries the tooltip explaining the block. */}
                 {uploading ? (
@@ -383,6 +370,18 @@ export function SubmitBar({
                     submitButton
                 )}
             </div>
+            {rejection && (
+                <p role="alert" className="text-[12px] text-destructive">
+                    {rejection}
+                </p>
+            )}
+            {approvalPostId !== null && (
+                <ApprovalDialog
+                    postId={approvalPostId}
+                    open
+                    onOpenChange={() => setApprovalPostId(null)}
+                />
+            )}
             {noSlot && (
                 <p className="text-[12px] text-muted-foreground">
                     No open slot in your posting schedule.{' '}
@@ -399,9 +398,9 @@ export function SubmitBar({
                     That time has already passed — pick a time in the future.
                 </p>
             )}
-            {showBlocked && blocks.length > 0 && (
+            {showBlocked && blockedAccounts.length > 0 && (
                 <ul className="space-y-0.5 text-[12px] text-destructive">
-                    {blocks.map((block) => (
+                    {blockedAccounts.map((block) => (
                         <li key={block.accountId}>
                             <span className="font-medium">{block.handle}</span>
                             {' — '}
