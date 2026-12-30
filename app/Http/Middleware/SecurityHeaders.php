@@ -79,6 +79,14 @@ class SecurityHeaders
         // fall through to default-src 'self' and are blocked. Only added when the
         // GIF browser is actually configured, keeping the policy tight otherwise.
         $media = trim($media.' '.implode(' ', $this->klipyOrigins()));
+
+        // The AI assistant consent form redirects back to the app that asked. Apps
+        // on the person's computer (Claude Code, Cursor) listen on a random local
+        // port or use their own scheme, so only that page allows them.
+        $assistantApps = request()->routeIs('passport.authorizations.*')
+            ? ' http://localhost:* http://127.0.0.1:* cursor:'
+            : '';
+
         $directives = [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}' 'strict-dynamic'",
@@ -97,7 +105,7 @@ class SecurityHeaders
             "frame-ancestors 'none'",
             "base-uri 'self'",
             // Chrome applies form-action to Passport's post-consent redirect.
-            "form-action 'self' https: http://localhost:8787",
+            "form-action 'self' https: http://localhost:8787{$assistantApps}",
             "object-src 'none'",
         ];
 

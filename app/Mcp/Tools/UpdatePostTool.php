@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Dto\Post\DraftData;
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
 use App\Services\Posts\DraftService;
@@ -20,6 +21,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Update a draft post: text, destination, per-account overrides, and attached media. Pass expected_updated_at (from get_post) for optimistic concurrency; a mismatch returns a stale-write error.')]
 class UpdatePostTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Draft;
+
     public function handle(Request $request, DraftService $drafts): Response
     {
         if ($this->bindWorkspace($request) === null) {
@@ -58,6 +61,10 @@ class UpdatePostTool extends WorkspaceTool
         $post = Post::query()->whereKey($validated['post_id'])->first();
         if ($post === null) {
             return Response::error('No post with that id exists in this workspace.');
+        }
+
+        if ($denied = $this->requireEditable($post)) {
+            return $denied;
         }
 
         try {

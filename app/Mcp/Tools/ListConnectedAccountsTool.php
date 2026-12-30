@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\ConnectedAccount;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -15,6 +16,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('List connected social accounts (X, LinkedIn, Bluesky) in the bound workspace with their connection status.')]
 class ListConnectedAccountsTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Read;
+
     public function handle(Request $request): Response
     {
         if ($this->bindWorkspace($request) === null) {

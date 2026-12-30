@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\PostMedia;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -15,6 +16,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Remove an image from the workspace media library by id.')]
 class RemovePostMediaTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Draft;
+
     public function handle(Request $request): Response
     {
         if ($this->bindWorkspace($request) === null) {
@@ -26,6 +29,10 @@ class RemovePostMediaTool extends WorkspaceTool
         $media = PostMedia::query()->whereKey($validated['media_id'])->first();
         if ($media === null) {
             return Response::error('No media with that id exists in this workspace.');
+        }
+
+        if ($denied = $this->requireEditable($media->post)) {
+            return $denied;
         }
 
         $media->delete();

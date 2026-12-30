@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
 use App\Services\Posts\MediaStorageService;
@@ -17,6 +18,8 @@ use RuntimeException;
 #[Description('Attach an image to the workspace media library by downloading it from a public URL (jpeg, png, webp, gif; max 8 MiB). Returns the media id to use in create_post/update_post media_ids.')]
 class AddPostMediaTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Draft;
+
     public function handle(Request $request, MediaStorageService $media): Response
     {
         $workspaceId = $this->bindWorkspace($request);

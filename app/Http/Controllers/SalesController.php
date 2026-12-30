@@ -12,6 +12,7 @@ use App\Http\Requests\Commercial\UpdateCrmLeadRequest;
 use App\Http\Requests\Commercial\UpdateSalesCampaignRequest;
 use App\Models\CrmLead;
 use App\Models\SalesCampaign;
+use App\Support\SalesView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -51,33 +52,14 @@ class SalesController extends Controller
                 ->withCount('leads')
                 ->latest()
                 ->get()
-                ->map(fn (SalesCampaign $campaign): array => [
-                    'id' => $campaign->id,
-                    'name' => $campaign->name,
-                    'utm_source' => $campaign->utm_source,
-                    'utm_medium' => $campaign->utm_medium,
-                    'utm_campaign' => $campaign->utm_campaign,
-                    'utm_term' => $campaign->utm_term,
-                    'utm_content' => $campaign->utm_content,
-                    'starts_on' => $campaign->starts_on?->toDateString(),
-                    'ends_on' => $campaign->ends_on?->toDateString(),
-                    'status' => $campaign->status->value,
-                    'leads_count' => $campaign->leads_count,
-                ])->all(),
+                ->map(SalesView::campaign(...))->all(),
             'leads' => CrmLead::query()
                 ->where('workspace_id', $workspaceId)
                 ->with('campaign:id,name')
                 ->latest()
                 ->limit(100)
                 ->get()
-                ->map(fn (CrmLead $lead): array => [
-                    'id' => $lead->id,
-                    'name' => $lead->name,
-                    'email' => $lead->email,
-                    'status' => $lead->status->value,
-                    'campaign_id' => $lead->sales_campaign_id,
-                    'campaign_name' => $lead->campaign?->name,
-                ])->all(),
+                ->map(SalesView::lead(...))->all(),
             'leadSummary' => $leadSummary,
             'canManage' => $user->can('create', SalesCampaign::class)
                 && $user->can('create', CrmLead::class),

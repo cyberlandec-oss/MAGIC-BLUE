@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\Settings\AiAssistantsController;
 use App\Http\Controllers\Settings\ApiKeysController;
 use App\Http\Controllers\Settings\ConnectionsController;
 use App\Http\Controllers\Settings\InstanceSettingsController;
@@ -39,6 +40,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('sync/native-tracking/{account}', [NativeTrackingController::class, 'store'])->name('sync.native-tracking.store');
     Route::delete('sync/native-tracking/{account}', [NativeTrackingController::class, 'destroy'])->name('sync.native-tracking.destroy');
+
+    Route::get('settings/ai-assistants', [AiAssistantsController::class, 'index'])->name('ai-assistants.index');
+    Route::patch('settings/ai-assistants/{grant}', [AiAssistantsController::class, 'update'])->name('ai-assistants.update');
+    Route::delete('settings/ai-assistants/{grant}', [AiAssistantsController::class, 'destroy'])->name('ai-assistants.destroy');
 
     Route::get('settings/connections', [ConnectionsController::class, 'edit'])->name('connections.edit');
     Route::delete('settings/connections/{socialAccount}', [ConnectionsController::class, 'destroy'])->name('connections.destroy');

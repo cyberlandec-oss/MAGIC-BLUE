@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
 use App\Models\User;
@@ -19,6 +20,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Create a new draft post in the bound workspace. Destination kind is all (every connected account), set (an account set id), or account (a single connected account id).')]
 class CreatePostTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Draft;
+
     public function handle(Request $request, DraftService $drafts): Response
     {
         $workspaceId = $this->bindWorkspace($request);

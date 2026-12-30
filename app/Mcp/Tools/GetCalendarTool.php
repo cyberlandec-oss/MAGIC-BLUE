@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Enums\McpAccess;
 use App\Enums\PostStatus;
 use App\Mcp\Tools\Concerns\WorkspaceTool;
 use App\Models\Post;
@@ -18,6 +19,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('List scheduled and published posts for a calendar month (YYYY-MM), padded to a 6-week grid.')]
 class GetCalendarTool extends WorkspaceTool
 {
+    protected McpAccess $access = McpAccess::Read;
+
     public function handle(Request $request): Response
     {
         if ($this->bindWorkspace($request) === null) {
